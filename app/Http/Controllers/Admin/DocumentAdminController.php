@@ -175,7 +175,7 @@ class DocumentAdminController extends Controller
             'pages.*.media.*.image_file' => [
                 'nullable',
                 'file',
-                'mimetypes:image/jpeg,image/png,image/gif,image/bmp,image/webp,image/avif,image/svg+xml',
+                'mimetypes:image/jpeg,image/png,image/gif,image/bmp,image/webp,image/avif',
                 'max:5120',
             ],
             'remove_page_ids' => ['nullable', 'array'],

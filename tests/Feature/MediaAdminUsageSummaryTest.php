@@ -277,6 +277,28 @@ class MediaAdminUsageSummaryTest extends TestCase
         Storage::disk('public')->assertExists($upload->temp_path);
     }
 
+    public function test_media_admin_rejects_svg_pending_uploads(): void
+    {
+        $this->actingAsSuperAdmin();
+        Storage::fake('public');
+
+        $response = $this->post(
+            route('admin.media.uploads.store'),
+            [
+                'upload_disk' => 'public',
+                'file' => UploadedFile::fake()->create('unsafe.svg', 1, 'image/svg+xml'),
+            ],
+            [
+                'Accept' => 'application/json',
+                'X-Requested-With' => 'XMLHttpRequest',
+            ]
+        );
+
+        $response
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('file');
+    }
+
     public function test_media_admin_can_create_media_from_pending_upload_token(): void
     {
         $this->actingAsSuperAdmin();

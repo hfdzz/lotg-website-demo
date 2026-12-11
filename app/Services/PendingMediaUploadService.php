@@ -15,7 +15,11 @@ class PendingMediaUploadService
         $mimeType = strtolower((string) $file->getMimeType());
         $originalName = strtolower((string) $file->getClientOriginalName());
 
-        if (str_starts_with($mimeType, 'image/') || preg_match('/\.(jpg|jpeg|png|gif|webp|avif|svg)$/i', $originalName)) {
+        if (str_starts_with($mimeType, 'image/') || preg_match('/\.(jpg|jpeg|png|gif|webp|avif)$/i', $originalName)) {
+            if ($mimeType === 'image/svg+xml' || preg_match('/\.svg$/i', $originalName)) {
+                return null;
+            }
+
             return 'image';
         }
 

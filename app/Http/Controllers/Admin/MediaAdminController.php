@@ -149,7 +149,7 @@ class MediaAdminController extends Controller
             ['file' => $file],
             [
                 'file' => $assetType === 'image'
-                    ? ['file', 'mimes:jpg,jpeg,png,gif,webp,avif,svg', 'max:5120']
+                    ? ['file', 'mimes:jpg,jpeg,png,gif,webp,avif', 'max:5120']
                     : ['file', 'mimes:mp4', 'max:'.$this->videoUploadMaxKb()],
             ]
         )->validate();
@@ -274,7 +274,7 @@ class MediaAdminController extends Controller
 
         $validator = Validator::make($request->all(), [
             'asset_type' => [$media ? 'nullable' : 'required', 'in:image,video'],
-            'image_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,gif,webp,avif,svg', 'max:5120'],
+            'image_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,gif,webp,avif', 'max:5120'],
             'video_file' => ['nullable', 'file', 'mimes:mp4', 'max:'.$this->videoUploadMaxKb()],
             'video_source' => ['nullable', 'in:upload,youtube'],
             'upload_disk' => ['nullable', Rule::in($uploadDiskOptions)],

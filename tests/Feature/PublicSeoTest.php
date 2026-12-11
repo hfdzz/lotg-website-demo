@@ -21,6 +21,17 @@ class PublicSeoTest extends TestCase
             ->assertViewIs('laws.list');
     }
 
+    public function test_public_responses_include_basic_security_headers(): void
+    {
+        $this->get('/?lang=en')
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+            ->assertHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    }
+
     public function test_laws_path_redirects_to_root_laws_index(): void
     {
         $this->get('/laws?edition=3&lang=en')
@@ -125,7 +136,7 @@ class PublicSeoTest extends TestCase
 
         $this->get('/login')
             ->assertOk()
-            ->assertSee('<meta name="google-site-verification" content="search-console-token">', false);
+            ->assertSee('<meta name="google-site-verification" content="search-console-token" />', false);
     }
 
     public function test_umami_tracker_is_rendered_on_public_pages_when_configured(): void
