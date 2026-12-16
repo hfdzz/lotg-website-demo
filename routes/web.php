@@ -69,6 +69,10 @@ Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')
     Route::prefix('editions/{edition}')->group(function () {
         Route::get('/', [LawAdminController::class, 'index'])->name('laws.index');
         Route::post('/laws', [LawAdminController::class, 'store'])->name('laws.store');
+        Route::get('/laws/create', [LawAdminController::class, 'createWhole'])->name('laws.create-whole');
+        Route::post('/laws/whole', [LawAdminController::class, 'saveWhole'])->name('laws.store-whole');
+        Route::get('/laws/{law}/whole', [LawAdminController::class, 'editWhole'])->name('laws.edit-whole');
+        Route::patch('/laws/{law}/whole', [LawAdminController::class, 'saveWhole'])->name('laws.save-whole');
         Route::get('/laws/{law}/edit', [LawAdminController::class, 'edit'])->name('laws.edit');
         Route::patch('/laws/{law}', [LawAdminController::class, 'update'])->name('laws.update');
         Route::delete('/laws/{law}', [LawAdminController::class, 'destroy'])->name('laws.destroy');

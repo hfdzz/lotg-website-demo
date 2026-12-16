@@ -3,16 +3,22 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ContentNode;
 use App\Models\Edition;
 use App\Models\Law;
 use App\Models\LawTranslation;
 use App\Models\MediaAsset;
+use App\Services\LawContentEditor;
 use App\Services\LotgPublicCache;
 use App\Support\LotgLanguage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class LawAdminController extends Controller
 {
@@ -97,6 +103,115 @@ class LawAdminController extends Controller
         return redirect()
             ->route('admin.laws.index', ['edition' => $edition])
             ->with('status', 'Law created.');
+    }
+
+    public function createWhole(Edition $edition, LawContentEditor $editor): View
+    {
+        $this->authorize('create', Law::class);
+        $this->authorize('create', ContentNode::class);
+
+        return $this->wholeEditor($edition, $editor);
+    }
+
+    public function editWhole(Edition $edition, Law $law, LawContentEditor $editor): View
+    {
+        $this->authorize('update', $law);
+        $this->authorize('create', ContentNode::class);
+        abort_unless($law->edition_id === $edition->id, 404);
+
+        return $this->wholeEditor($edition, $editor, $law);
+    }
+
+    public function saveWhole(Request $request, Edition $edition, LawContentEditor $editor, ?Law $law = null): RedirectResponse
+    {
+        $this->authorize($law ? 'update' : 'create', $law ?? Law::class);
+        $this->authorize('create', ContentNode::class);
+        abort_if($law && $law->edition_id !== $edition->id, 404);
+
+        $validated = $request->validate([
+            'law_number' => [$law ? 'required' : 'nullable', 'string', 'max:20'],
+            'slug' => ['nullable', 'string', 'max:255'],
+            'sort_order' => [$law ? 'required' : 'nullable', 'integer', 'min:0'],
+            'title_id' => ['required_without:title_en', 'nullable', 'string', 'max:255'],
+            'subtitle_id' => ['nullable', 'string', 'max:255'],
+            'description_text_id' => ['nullable', 'string'],
+            'title_en' => ['required_without:title_id', 'nullable', 'string', 'max:255'],
+            'subtitle_en' => ['nullable', 'string', 'max:255'],
+            'description_text_en' => ['nullable', 'string'],
+            'outline' => ['required', 'string', 'json'],
+            'media_files' => ['sometimes', 'array'],
+            'revision' => [$law ? 'required' : 'nullable', 'string', 'size:64'],
+            'save_action' => ['required', 'in:draft,live'],
+        ]);
+
+        $files = $request->file('media_files', []);
+        $storedPaths = [];
+
+        try {
+            $savedLaw = DB::transaction(function () use ($edition, $law, $validated, $editor, $files, &$storedPaths) {
+                $edition = Edition::query()->lockForUpdate()->findOrFail($edition->id);
+                $law = $law ? $edition->laws()->lockForUpdate()->findOrFail($law->id) : null;
+                $nodes = $law ? $editor->loadNodes($law, lock: true) : collect();
+
+                if ($law && $editor->revision($edition, $law, $nodes) !== $validated['revision']) {
+                    throw ValidationException::withMessages(['revision' => 'This law or edition changed since you opened it. Open the latest version in a new tab before applying your edits.']);
+                }
+
+                $live = $edition->status === 'published' && $law?->status === 'published';
+
+                if ($live !== ($validated['save_action'] === 'live')) {
+                    throw ValidationException::withMessages(['save_action' => 'Reload the editor to use the current publication status.']);
+                }
+
+                $slug = $this->normalizedLawSlug($validated['slug'] ?? null, $validated['title_id'] ?? $validated['title_en']);
+
+                if ($this->slugExistsInEdition($edition, $slug, $law?->id)) {
+                    throw ValidationException::withMessages(['slug' => 'The slug has already been taken in this edition.']);
+                }
+
+                $outline = $editor->validateOutline(json_decode($validated['outline'], true), $nodes, $files);
+                $law ??= $edition->laws()->make(['status' => 'draft']);
+                $law->fill([
+                    'law_number' => $validated['law_number'] ?? $this->nextLawNumber($edition),
+                    'slug' => $slug,
+                    'sort_order' => $validated['sort_order'] ?? $this->nextSortOrder($edition),
+                ])->save();
+
+                $this->syncTranslations($law, $validated, defaultRequired: false);
+                $editor->saveOutline($law, $outline, $nodes, $files, $storedPaths);
+
+                return $law;
+            });
+        } catch (Throwable $exception) {
+            if ($storedPaths !== []) {
+                Storage::disk('public')->delete($storedPaths);
+            }
+
+            throw $exception;
+        }
+
+        $this->publicCache->touchEdition($edition->id);
+        $this->publicCache->touchLaw($savedLaw->id);
+
+        return redirect()->route('admin.laws.edit-whole', ['edition' => $edition, 'law' => $savedLaw])
+            ->with('status', $validated['save_action'] === 'live' ? 'Published law updated.' : 'Law draft saved.');
+    }
+
+    protected function wholeEditor(Edition $edition, LawContentEditor $editor, ?Law $law = null): View
+    {
+        $nodes = $law ? $editor->loadNodes($law) : collect();
+
+        return view('admin.laws.whole', [
+            'law' => $law,
+            'selectedEdition' => $edition,
+            'translationsByLanguage' => $law ? $law->translations->keyBy('language_code') : collect(),
+            'languages' => LotgLanguage::supported(),
+            'outline' => $editor->outline($nodes, $edition, $law),
+            'availableMedia' => $editor->availableMedia(),
+            'attachedMedia' => $editor->attachedMedia($nodes),
+            'revision' => $law ? $editor->revision($edition, $law, $nodes) : null,
+            'live' => $edition->status === 'published' && $law?->status === 'published',
+        ]);
     }
 
     public function edit(Edition $edition, Law $law): View
@@ -262,23 +377,25 @@ class LawAdminController extends Controller
         return $items;
     }
 
-    protected function syncTranslations(Law $law, array $validated): void
+    protected function syncTranslations(Law $law, array $validated, bool $defaultRequired = true): void
     {
         foreach (array_keys(LotgLanguage::supported()) as $languageCode) {
             $title = $validated['title_'.$languageCode] ?? null;
 
-            if ($languageCode === 'id' || $title) {
+            if (($languageCode === 'id' && $defaultRequired) || $title !== null) {
                 LawTranslation::updateOrCreate(
                     [
                         'law_id' => $law->id,
                         'language_code' => $languageCode,
                     ],
                     [
-                        'title' => $title ?: ($validated['title_id'] ?? 'Law '.$law->law_number),
-                        'subtitle' => $validated['subtitle_'.$languageCode] ?: null,
-                        'description_text' => $validated['description_text_'.$languageCode] ?: null,
+                        'title' => $title ?? $validated['title_id'] ?? 'Law '.$law->law_number,
+                        'subtitle' => $validated['subtitle_'.$languageCode] ?? null,
+                        'description_text' => $validated['description_text_'.$languageCode] ?? null,
                     ]
                 );
+            } elseif (! $defaultRequired && array_key_exists('title_'.$languageCode, $validated)) {
+                $law->translations()->where('language_code', $languageCode)->delete();
             }
         }
     }

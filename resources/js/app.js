@@ -1,6 +1,8 @@
 import './bootstrap';
+import { setupWholeLawEditor } from './law-editor';
 
 document.addEventListener('DOMContentLoaded', () => {
+    setupWholeLawEditor();
     setupMobileHeader();
     setupHubNavExpansions();
     setupSearchPopover();

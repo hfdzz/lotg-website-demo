@@ -30,6 +30,10 @@
 
     @include('admin.partials.edition-switcher', ['editions' => $editions, 'selectedEdition' => $selectedEdition])
 
+    @can('create', \App\Models\ContentNode::class)
+        <p><a class="result-link" href="{{ route('admin.laws.edit-whole', ['edition' => $selectedEdition, 'law' => $law]) }}">Open whole-law editor</a></p>
+    @endcan
+
     <details class="card collapse-card" @if($errors->any()) open @endif>
         <summary class="collapse-summary">
             <h2>Law settings</h2>

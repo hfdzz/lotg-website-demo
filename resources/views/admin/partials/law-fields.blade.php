@@ -24,9 +24,10 @@
 <label>
     <div class="law-meta">Sort order</div>
     <div class="nav-meta">Leave blank to append as the last law in this edition.</div>
-    <input type="number" min="1" name="sort_order" value="{{ old('sort_order', $law?->sort_order ?? '') }}">
+    <input type="number" min="{{ ($wholeLaw ?? false) && $law ? 0 : 1 }}" name="sort_order" value="{{ old('sort_order', $law?->sort_order ?? '') }}">
 </label>
 
+@unless($wholeLaw ?? false)
 <label>
     <div class="law-meta">Status</div>
     <select name="status">
@@ -35,6 +36,7 @@
         @endforeach
     </select>
 </label>
+@endunless
 
 @foreach ($languages as $languageCode => $languageLabel)
     @php

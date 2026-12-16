@@ -2720,3 +2720,219 @@ body.has-mobile-law-context {
         display: none;
     }
 }
+.whole-law-layout,
+.whole-law-languages {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+}
+
+.whole-law-layout {
+    grid-template-areas: "editor outline";
+    grid-template-columns: minmax(0, 2.25fr) minmax(17rem, 1fr);
+}
+
+.whole-law-languages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.whole-law-languages fieldset {
+    min-width: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: .75rem;
+    padding: .75rem;
+}
+
+.whole-law-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.whole-law-sidebar {
+    grid-area: outline;
+    min-width: 0;
+}
+
+.whole-law-content {
+    grid-area: editor;
+}
+
+[data-law-outline] {
+    max-height: min(58vh, 36rem);
+    overflow: auto;
+}
+
+[data-law-outline] ul {
+    display: grid;
+    gap: .25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+[data-law-outline] li > ul {
+    margin: .25rem 0 .25rem .8rem;
+    padding-inline-start: .65rem;
+    border-inline-start: 1px solid var(--line-strong);
+}
+
+[data-law-outline] .whole-law-outline-deep > ul {
+    margin-inline-start: .3rem;
+}
+
+.whole-law-outline-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.65rem minmax(0, 1fr);
+    align-items: center;
+    min-width: 0;
+}
+
+[data-law-outline] ul ul .whole-law-outline-row::before {
+    position: absolute;
+    inset-inline-start: -.65rem;
+    width: .65rem;
+    border-top: 1px solid var(--line-strong);
+    content: '';
+}
+
+button.whole-law-outline-toggle {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    min-height: 1.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--accent-strong);
+    padding: 0;
+}
+
+.whole-law-outline-toggle > span {
+    width: .4rem;
+    height: .4rem;
+    border-block-end: 2px solid;
+    border-inline-end: 2px solid;
+    transform: rotate(-45deg);
+}
+
+.whole-law-outline-toggle[aria-expanded="true"] > span {
+    transform: rotate(45deg);
+}
+
+button.whole-law-outline-item {
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    gap: .1rem;
+    justify-items: start;
+    border: 1px solid transparent;
+    border-radius: .5rem;
+    background: transparent;
+    color: inherit;
+    padding: .4rem .6rem;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+[data-law-outline] > ul > li > .whole-law-outline-row .whole-law-outline-item {
+    border-color: var(--line-strong);
+}
+
+button.whole-law-outline-item:is(:hover, [aria-current="true"]),
+button.whole-law-outline-toggle:hover {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+}
+
+button.whole-law-outline-item[aria-current="true"] {
+    box-shadow: inset 3px 0 var(--accent-strong);
+    border-color: var(--accent-strong);
+}
+
+.whole-law-outline-item small {
+    font-size: .75rem;
+    font-weight: 500;
+}
+
+.whole-law-insert,
+.whole-law-media {
+    border-top: 1px solid var(--line-strong);
+    padding-top: .9rem;
+}
+
+.whole-law-path {
+    margin-block-end: -.35rem;
+    overflow-wrap: anywhere;
+}
+
+[data-law-block-title],
+[data-law-media-heading] {
+    width: fit-content;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.whole-law-media-list {
+    display: grid;
+    gap: .65rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.whole-law-media-item {
+    display: grid;
+    gap: .65rem;
+    border: 1px solid var(--line-strong);
+    border-radius: .65rem;
+    padding: .75rem;
+}
+
+.whole-law-media-summary {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    overflow-wrap: anywhere;
+}
+
+.whole-law-media-summary img {
+    width: 64px;
+    height: 48px;
+    border-radius: .4rem;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.whole-law-media-library,
+.whole-law-media-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: .65rem;
+}
+
+.whole-law-media-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.whole-law-preview p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+[data-whole-law-editor] [hidden] {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .whole-law-layout {
+        grid-template-areas: "outline" "editor";
+    }
+
+    .whole-law-layout,
+    .whole-law-languages,
+    .whole-law-media-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

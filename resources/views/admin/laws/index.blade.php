@@ -9,7 +9,7 @@
     <section class="hero">
         <p class="eyebrow">Admin</p>
         <h1>Manage laws</h1>
-        <p>A minimal internal editor for laws and structured content within the currently selected edition.</p>
+        <p>Edit laws in the selected edition.</p>
         <p><a class="result-link" href="{{ route('admin.home') }}">Back to admin</a></p>
     </section>
 
@@ -32,22 +32,27 @@
     @if ($selectedEdition)
         <section class="card section-card">
             <p class="law-meta">Working edition: <strong>{{ $selectedEdition->name }}</strong> - <a class="result-link" href="{{ route('admin.editions.index', ['edition' => $selectedEdition->id]) }}">Manage editions</a></p>
+            @can('create', \App\Models\ContentNode::class)
+                <p><a class="result-link" href="{{ route('admin.laws.create-whole', ['edition' => $selectedEdition]) }}">Create whole law</a></p>
+            @endcan
             <p class="law-meta"><a class="result-link" href="{{ route('admin.changelog.index', ['edition' => $selectedEdition]) }}">Manage law changes for this edition</a></p>
             <p class="law-meta"><a class="result-link" href="{{ route('admin.qas.index', ['edition' => $selectedEdition]) }}">Manage Q&amp;A for this edition</a></p>
         </section>
 
-        <details class="card collapse-card" @if($errors->any()) open @endif>
-            <summary class="collapse-summary">
-                <h2>Create law</h2>
-            </summary>
-            <div class="collapse-body">
-                <form action="{{ route('admin.laws.store', ['edition' => $selectedEdition]) }}" method="post" class="stack-form">
-                    @csrf
-                    @include('admin.partials.law-fields', ['law' => null, 'translationsByLanguage' => collect(), 'languages' => $languages, 'selectedEdition' => $selectedEdition])
-                    <button type="submit">Create law</button>
-                </form>
-            </div>
-        </details>
+        @if ($errors->any() || auth()->user()->cannot('create', \App\Models\ContentNode::class))
+            <details class="card collapse-card" @if($errors->any()) open @endif>
+                <summary class="collapse-summary">
+                    <h2>Create law</h2>
+                </summary>
+                <div class="collapse-body">
+                    <form action="{{ route('admin.laws.store', ['edition' => $selectedEdition]) }}" method="post" class="stack-form">
+                        @csrf
+                        @include('admin.partials.law-fields', ['law' => null, 'translationsByLanguage' => collect(), 'languages' => $languages, 'selectedEdition' => $selectedEdition])
+                        <button type="submit">Create law</button>
+                    </form>
+                </div>
+            </details>
+        @endif
 
         <section class="card">
             <h2>Existing laws</h2>
@@ -55,7 +60,7 @@
                 @forelse ($laws as $law)
                     <article class="result-card">
                         <p class="eyebrow">Law {{ $law->law_number }}</p>
-                        <h3><a href="{{ route('admin.laws.edit', ['edition' => $selectedEdition, 'law' => $law]) }}">Edit law {{ $law->law_number }}</a></h3>
+                        <h3><a href="{{ route(auth()->user()->can('create', \App\Models\ContentNode::class) ? 'admin.laws.edit-whole' : 'admin.laws.edit', ['edition' => $selectedEdition, 'law' => $law]) }}">Edit law {{ $law->law_number }}</a></h3>
                         <p class="law-meta">{{ $law->displayTitle('id') }} | Edition: {{ $law->edition?->name ?? 'None' }} | Status: {{ $law->status }} | Sort: {{ $law->sort_order }}</p>
                     </article>
                 @empty
