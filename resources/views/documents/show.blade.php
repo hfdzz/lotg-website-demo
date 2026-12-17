@@ -6,7 +6,7 @@
 @section('mobile_header_title', $document->displayTitle($language))
 
 @section('content')
-    <a class="back-link" href="{{ route('laws.index', ['lang' => $language]) }}">{{ __('site.laws.back') }}</a>
+    <a class="back-link" href="{{ $lotgCategory->route('laws.index', ['lang' => $language]) }}">{{ __('site.laws.back') }}</a>
 
     <div class="lotg-hub-layout">
         @include('laws.partials.hub-nav', [
@@ -35,7 +35,7 @@
                     <h2>{{ __('site.documents.pages') }}</h2>
                     <div class="document-page-links">
                         @foreach ($pages as $documentPage)
-                            <a class="document-page-link @if ($page && $page->id === $documentPage->id) is-active @endif" href="{{ route('documents.page', array_filter(['document' => $document, 'page' => $documentPage->slug, 'lang' => $language, 'edition' => $editionQueryId ?? null], fn ($value) => $value !== null && $value !== '')) }}">
+                            <a class="document-page-link @if ($page && $page->id === $documentPage->id) is-active @endif" href="{{ $lotgCategory->route('documents.page', array_filter(['document' => $document, 'page' => $documentPage->slug, 'lang' => $language, 'edition' => $editionQueryId ?? null], fn ($value) => $value !== null && $value !== '')) }}">
                                 {{ $documentPage->displayTitle($language) }}
                             </a>
                         @endforeach

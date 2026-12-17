@@ -6,6 +6,7 @@ use App\Models\Document;
 use App\Models\Edition;
 use App\Services\LotgFeatureVisibility;
 use App\Services\LotgPublicCache;
+use App\Support\LotgCategory;
 use App\Support\LotgLanguage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -42,10 +43,10 @@ class DocumentController extends Controller
             $firstPage = $document->firstPublishedPage();
 
             if (! $firstPage) {
-                return redirect()->route('laws.index', ['lang' => $language]);
+                return redirect()->route(LotgCategory::current()->routeName('laws.index'), ['lang' => $language]);
             }
 
-            return redirect()->route('documents.page', [
+            return redirect()->route(LotgCategory::current()->routeName('documents.page'), [
                 ...array_filter([
                     'document' => $document,
                     'page' => $firstPage->slug,
@@ -85,7 +86,7 @@ class DocumentController extends Controller
             : null;
 
         if (! $document->isCollection()) {
-            return redirect()->route('documents.show', array_filter([
+            return redirect()->route(LotgCategory::current()->routeName('documents.show'), array_filter([
                 'document' => $document,
                 'lang' => $language,
                 'edition' => $editionQueryId,
@@ -95,7 +96,7 @@ class DocumentController extends Controller
         $selectedPage = $document->publishedPages->firstWhere('slug', $page);
 
         if (! $selectedPage) {
-            return redirect()->route('documents.show', array_filter([
+            return redirect()->route(LotgCategory::current()->routeName('documents.show'), array_filter([
                 'document' => $document,
                 'lang' => $language,
                 'edition' => $editionQueryId,
@@ -127,12 +128,12 @@ class DocumentController extends Controller
         $activeEditionId = Edition::current()?->id;
 
         if ($edition && (! $activeEditionId || (int) $edition->id !== (int) $activeEditionId)) {
-            return redirect()->route('laws.index', [
+            return redirect()->route(LotgCategory::current()->routeName('laws.index'), [
                 'lang' => $language,
                 'edition' => $edition->id,
             ]);
         }
 
-        return redirect()->route('laws.index', ['lang' => $language]);
+        return redirect()->route(LotgCategory::current()->routeName('laws.index'), ['lang' => $language]);
     }
 }

@@ -25,7 +25,7 @@
                     @endif
                     <p class="law-meta">{{ __('site.qas.item_count', ['count' => $law->publishedQas->count()]) }}</p>
                     <p class="stack-top">
-                        <a class="result-link" href="{{ route('qas.show', ['law' => $law, 'lang' => $language]) }}">{{ __('site.qas.open_law_section') }}</a>
+                        <a class="result-link" href="{{ $lotgCategory->route('qas.show', ['law' => $law, 'lang' => $language]) }}">{{ __('site.qas.open_law_section') }}</a>
                     </p>
                 </article>
             @empty

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Edition;
 use App\Models\Law;
 use App\Services\LotgFeatureVisibility;
+use App\Support\LotgCategory;
 use App\Support\LotgLanguage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -23,12 +24,11 @@ class QaController extends Controller
         $activeEdition = Edition::current();
 
         if (! $this->featureVisibility->enabled(LotgFeatureVisibility::FEATURE_QAS, $activeEdition)) {
-            return redirect()->route('laws.index', ['lang' => $language]);
+            return redirect()->route(LotgCategory::current()->routeName('laws.index'), ['lang' => $language]);
         }
 
-        $laws = Law::query()
+        $laws = $activeEdition ? $activeEdition->laws()
             ->published()
-            ->forEdition($activeEdition?->id)
             ->with([
                 'translations',
                 'publishedQas' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
@@ -37,7 +37,7 @@ class QaController extends Controller
             ])
             ->whereHas('publishedQas')
             ->orderBy('sort_order')
-            ->get();
+            ->get() : collect();
 
         return view('qas.index', [
             'language' => $language,
@@ -53,7 +53,7 @@ class QaController extends Controller
         $activeEdition = Edition::current();
 
         if (! $this->featureVisibility->enabled(LotgFeatureVisibility::FEATURE_QAS, $activeEdition)) {
-            return redirect()->route('laws.index', ['lang' => $language]);
+            return redirect()->route(LotgCategory::current()->routeName('laws.index'), ['lang' => $language]);
         }
 
         $law->loadMissing(['edition', 'translations']);
@@ -65,7 +65,7 @@ class QaController extends Controller
             || $law->status !== 'published'
             || $law->edition->status !== 'published'
         ) {
-            return redirect()->route('qas.index', ['lang' => $language]);
+            return redirect()->route(LotgCategory::current()->routeName('qas.index'), ['lang' => $language]);
         }
 
         $qas = $law->publishedQas()

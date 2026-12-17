@@ -7,6 +7,7 @@ use App\Models\Law;
 use App\Services\LawTreeBuilder;
 use App\Services\LotgFeatureVisibility;
 use App\Services\LotgPublicCache;
+use App\Support\LotgCategory;
 use App\Support\LotgLanguage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -98,7 +99,7 @@ class LawController extends Controller
         $law->loadMissing(['translations', 'edition']);
 
         if (! $law->edition || $law->status !== 'published' || $law->edition->status !== 'published') {
-            return redirect()->route('laws.index', ['lang' => $language]);
+            return redirect()->route(LotgCategory::current()->routeName('laws.index'), ['lang' => $language]);
         }
 
         $tree = $treeBuilder->build($law, $language);
@@ -130,21 +131,21 @@ class LawController extends Controller
         ], fn ($value) => $value !== null && $value !== '');
 
         if (! $lawId) {
-            return redirect()->route('laws.index', $fallbackParameters);
+            return redirect()->route(LotgCategory::current()->routeName('laws.index'), $fallbackParameters);
         }
 
         $law = Law::query()
             ->published()
             ->forEdition($editionId)
             ->whereKey($lawId)
-            ->whereHas('edition', fn ($query) => $query->published())
+            ->whereHas('edition', fn ($query) => $query->published()->forCategory(LotgCategory::current()))
             ->first();
 
         if (! $law) {
-            return redirect()->route('laws.index', $fallbackParameters);
+            return redirect()->route(LotgCategory::current()->routeName('laws.index'), $fallbackParameters);
         }
 
-        return redirect()->route('laws.show', array_filter([
+        return redirect()->route(LotgCategory::current()->routeName('laws.show'), array_filter([
             'law' => $law,
             'lang' => $language,
             'edition' => $this->publicEditionQueryIdForLaw($law),

@@ -19,16 +19,33 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [LawController::class, 'index'])->name('laws.index');
+use App\Support\LotgCategory;
+
+$registerPublicLaws = function (): void {
+    Route::get('/', [LawController::class, 'index'])->name('laws.index');
+    Route::get('/editions', [LawController::class, 'editions'])->name('editions.index');
+    Route::get('/laws', fn () => redirect()->to(LotgCategory::current()->route('laws.index', request()->query())))->name('laws.list');
+    Route::get('/laws/jump', [LawController::class, 'jump'])->name('laws.jump');
+    Route::get('/laws/{law:slug}', [LawController::class, 'show'])->name('laws.show');
+    Route::get('/updates', [ChangelogController::class, 'index'])->name('updates.index');
+    Route::get('/q-and-a', [QaController::class, 'index'])->name('qas.index');
+    Route::get('/q-and-a/{law:slug}', [QaController::class, 'show'])->name('qas.show');
+    Route::get('/search', [SearchController::class, 'index'])->name('search.index');
+};
+
+$registerPublicLaws();
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
-Route::get('/editions', [LawController::class, 'editions'])->name('editions.index');
-Route::get('/laws', fn () => redirect()->route('laws.index', request()->query()))->name('laws.list');
-Route::get('/laws/jump', [LawController::class, 'jump'])->name('laws.jump');
-Route::get('/laws/{law:slug}', [LawController::class, 'show'])->name('laws.show');
-Route::get('/updates', [ChangelogController::class, 'index'])->name('updates.index');
-Route::get('/q-and-a', [QaController::class, 'index'])->name('qas.index');
-Route::get('/q-and-a/{law:slug}', [QaController::class, 'show'])->name('qas.show');
-Route::get('/search', [SearchController::class, 'index'])->name('search.index');
+foreach (LotgCategory::cases() as $category) {
+    if ($category === LotgCategory::Football) {
+        continue;
+    }
+
+    Route::prefix($category->value)->name($category->value.'.')->group(function () use ($registerPublicLaws): void {
+        $registerPublicLaws();
+        Route::get('/documents/{document:slug}/{page}', [DocumentController::class, 'page'])->name('documents.page');
+        Route::get('/documents/{document:slug}', [DocumentController::class, 'show'])->name('documents.show');
+    });
+}
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');

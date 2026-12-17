@@ -8,7 +8,7 @@
 @section('og_type', 'article')
 
 @section('content')
-    <a class="back-link" href="{{ route('qas.index', ['lang' => $language]) }}">{{ __('site.qas.back_to_law_picker') }}</a>
+    <a class="back-link" href="{{ $lotgCategory->route('qas.index', ['lang' => $language]) }}">{{ __('site.qas.back_to_law_picker') }}</a>
 
     <section class="hero">
         <p class="eyebrow">{{ __('site.qas.eyebrow') }}</p>

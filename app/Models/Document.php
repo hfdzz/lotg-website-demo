@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LotgCategory;
 use App\Support\LotgLanguage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -71,6 +72,7 @@ class Document extends Model
         if ($requestedEditionId) {
             return (clone $slugQuery)
                 ->where('edition_id', $requestedEditionId)
+                ->whereHas('edition', fn ($query) => $query->forCategory(LotgCategory::current()))
                 ->first();
         }
 

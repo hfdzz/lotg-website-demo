@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /lotg/admin/
 Disallow: /lotg/laws/jump
+Disallow: /lotg/futsal/laws/jump
 
 Sitemap: /lotg/sitemap.xml

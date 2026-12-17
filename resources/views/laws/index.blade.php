@@ -22,7 +22,7 @@
                 <p class="law-meta">{{ __('site.laws.unavailable_body') }}</p>
             </div>
         @else
-            <a class="card lotg-landing-link" href="{{ route('laws.index', ['lang' => $language]) }}">
+            <a class="card lotg-landing-link" href="{{ $lotgCategory->route('laws.index', ['lang' => $language]) }}">
                 <h2>{{ __('site.hub.laws_entry') }}</h2>
                 <p class="law-meta">{{ __('site.hub.laws_intro') }}</p>
             </a>
@@ -31,8 +31,8 @@
                 @php
                     $firstPage = $document->firstPublishedPage();
                     $targetUrl = $document->isCollection() && $firstPage
-                        ? route('documents.page', ['document' => $document, 'page' => $firstPage->slug, 'lang' => $language])
-                        : route('documents.show', ['document' => $document, 'lang' => $language]);
+                        ? $lotgCategory->route('documents.page', ['document' => $document, 'page' => $firstPage->slug, 'lang' => $language])
+                        : $lotgCategory->route('documents.show', ['document' => $document, 'lang' => $language]);
                 @endphp
 
                 @if ($document->isCollection() && $document->publishedPages->isNotEmpty())
@@ -45,7 +45,7 @@
                         </summary>
                         <div class="lotg-landing-children">
                             @foreach ($document->publishedPages as $documentPage)
-                                <a class="hub-nav-law-link" href="{{ route('documents.page', ['document' => $document, 'page' => $documentPage->slug, 'lang' => $language]) }}">
+                                <a class="hub-nav-law-link" href="{{ $lotgCategory->route('documents.page', ['document' => $document, 'page' => $documentPage->slug, 'lang' => $language]) }}">
                                     {{ $documentPage->displayTitle($language) }}
                                 </a>
                             @endforeach
@@ -66,7 +66,7 @@
             <h2>{{ __('site.editions.more_title') }}</h2>
             <p class="law-meta">{{ __('site.editions.more_body') }}</p>
             <p class="stack-top">
-                <a class="result-link" href="{{ route('editions.index', ['lang' => $language]) }}">{{ __('site.editions.browse_link') }}</a>
+                <a class="result-link" href="{{ $lotgCategory->route('editions.index', ['lang' => $language]) }}">{{ __('site.editions.browse_link') }}</a>
             </p>
         </div>
     @endif

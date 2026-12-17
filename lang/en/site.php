@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'futsal' => [
+        'nav' => 'Futsal Laws',
+        'title' => 'Futsal Laws of the Game',
+        'description' => 'Explore the rules, interpretations, and editions of the Futsal Laws of the Game.',
+        'unavailable_title' => 'The first Futsal edition is on its way',
+        'unavailable_body' => 'Futsal laws will appear here when the first edition is published.',
+    ],
     'brand' => 'Laws of the Game',
     'seo' => [
         'default_description' => 'Access the football Laws of the Game to help referees, coaches, players, and competition stakeholders in Indonesia apply LotG consistently.',
@@ -56,6 +63,7 @@ return [
     'laws' => [
         'law_number' => 'Law :number',
         'index_title' => 'Laws of the Game',
+        'football_index_title' => 'Football Laws of the Game',
         'index_intro' => 'The current active edition is not available for public viewing right now.',
         'edition_label' => 'Edition: :name',
         'view_law' => 'View law',

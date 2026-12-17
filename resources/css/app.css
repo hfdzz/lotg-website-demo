@@ -1035,6 +1035,19 @@ button.is-disabled:hover {
     /* background: linear-gradient(90deg, #d5f1f5 0%, var(--accent-soft) 100%); */
 }
 
+.futsal-hero h1,
+.futsal-hero .hero-edition-years {
+    color: #08735e;
+}
+
+.law-row-card.futsal-law-card::before {
+    background: linear-gradient(115deg, #082f28, #066755);
+}
+
+.futsal-law-card .law-number {
+    color: #a1ffdb;
+}
+
 .lotg-hub-layout {
     display: grid;
     gap: 1.25rem;

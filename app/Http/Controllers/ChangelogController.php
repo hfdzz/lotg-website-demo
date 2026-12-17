@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Edition;
 use App\Services\LotgFeatureVisibility;
 use App\Services\LotgPublicCache;
+use App\Support\LotgCategory;
 use App\Support\LotgLanguage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -65,13 +66,13 @@ class ChangelogController extends Controller
         $activeEditionId = Edition::current()?->id;
 
         if ($edition && (! $activeEditionId || (int) $edition->id !== (int) $activeEditionId)) {
-            return redirect()->route('laws.index', [
+            return redirect()->route(LotgCategory::current()->routeName('laws.index'), [
                 'lang' => $language,
                 'edition' => $edition->id,
             ]);
         }
 
-        return redirect()->route('laws.index', ['lang' => $language]);
+        return redirect()->route(LotgCategory::current()->routeName('laws.index'), ['lang' => $language]);
     }
 
     protected function localizedRedirectUrl(string $redirectUrl, string $language): string

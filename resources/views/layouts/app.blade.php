@@ -11,7 +11,7 @@
     $canonicalUrl = trim($__env->yieldContent('canonical_url', request()->fullUrlWithQuery(['lang' => $currentLanguage])));
     $defaultRobotsMeta = match (true) {
         request()->routeIs('admin.*') => 'noindex, nofollow',
-        request()->routeIs('search.index') => 'noindex, follow',
+        request()->routeIs('search.index', 'futsal.search.index') => 'noindex, follow',
         default => 'index, follow',
     };
     $robotsMeta = trim($__env->yieldContent('robots', $defaultRobotsMeta));
@@ -31,7 +31,7 @@
         'inLanguage' => array_keys($languageOptions),
         'potentialAction' => [
             '@type' => 'SearchAction',
-            'target' => url('/search').'?q={search_term_string}&lang='.$currentLanguage,
+            'target' => $lotgCategory->route('search.index').'?q={search_term_string}&lang='.$currentLanguage,
             'query-input' => 'required name=search_term_string',
         ],
     ];
@@ -83,7 +83,7 @@
 
                 <div class="mobile-header-panel" data-mobile-tray>
                     <div class="mobile-header-tray">
-                        <form class="mobile-search-form" action="{{ route('search.index') }}" method="get">
+                        <form class="mobile-search-form" action="{{ $lotgCategory->route('search.index') }}" method="get">
                             <input type="hidden" name="lang" value="{{ $currentLanguage }}">
                             <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('site.nav.search_placeholder') }}">
                             <button type="submit" aria-label="{{ __('site.nav.search') }}">
@@ -92,12 +92,13 @@
                         </form>
 
                         <div class="mobile-nav-links">
-                            <a class="mobile-nav-link" href="{{ route('laws.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.laws') }}</a>
+                            <a class="mobile-nav-link" href="{{ route('laws.index', ['lang' => $currentLanguage]) }}" @if (request()->routeIs('laws.index')) aria-current="page" @endif>{{ __('site.nav.laws') }}</a>
+                            <a class="mobile-nav-link" href="{{ route('futsal.laws.index', ['lang' => $currentLanguage]) }}" @if (request()->routeIs('futsal.laws.index')) aria-current="page" @endif>{{ __('site.futsal.nav') }}</a>
                             @if ($showUpdatesNav)
-                                <a class="mobile-nav-link" href="{{ route('updates.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.updates') }}</a>
+                                <a class="mobile-nav-link" href="{{ $lotgCategory->route('updates.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.updates') }}</a>
                             @endif
                             @if ($showQasNav)
-                                <a class="mobile-nav-link" href="{{ route('qas.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.qas') }}</a>
+                                <a class="mobile-nav-link" href="{{ $lotgCategory->route('qas.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.qas') }}</a>
                             @endif
                             <form class="mobile-lang-form" action="{{ url()->current() }}" method="get">
                                 @if (request()->filled('q'))
@@ -162,12 +163,13 @@
 
                     <div class="nav-main-wrapper">
                         <div class="nav-main">
-                            <a class="nav-link" href="{{ route('laws.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.laws') }}</a>
+                            <a class="nav-link" href="{{ route('laws.index', ['lang' => $currentLanguage]) }}" @if (request()->routeIs('laws.index')) aria-current="page" @endif>{{ __('site.nav.laws') }}</a>
+                            <a class="nav-link" href="{{ route('futsal.laws.index', ['lang' => $currentLanguage]) }}" @if (request()->routeIs('futsal.laws.index')) aria-current="page" @endif>{{ __('site.futsal.nav') }}</a>
                             @if ($showUpdatesNav)
-                                <a class="nav-link" href="{{ route('updates.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.updates') }}</a>
+                                <a class="nav-link" href="{{ $lotgCategory->route('updates.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.updates') }}</a>
                             @endif
                             @if ($showQasNav)
-                                <a class="nav-link" href="{{ route('qas.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.qas') }}</a>
+                                <a class="nav-link" href="{{ $lotgCategory->route('qas.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.qas') }}</a>
                             @endif
                         </div>
                     </div>
@@ -201,7 +203,7 @@
                                 </svg>
                             </summary>
                             <div class="search-popover-panel">
-                                <form class="search-form search-form-panel" action="{{ route('search.index') }}" method="get">
+                                <form class="search-form search-form-panel" action="{{ $lotgCategory->route('search.index') }}" method="get">
                                     <input type="hidden" name="lang" value="{{ $currentLanguage }}">
                                     <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('site.nav.search_placeholder') }}">
                                     <button type="submit">{{ __('site.nav.search_submit') }}</button>
@@ -237,13 +239,13 @@
                     </p>
                 </div>
                 <nav class="site-footer-nav" aria-label="{{ __('site.footer.browse') }}">
-                    <a href="{{ route('laws.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.laws') }}</a>
-                    <a href="{{ route('editions.index', ['lang' => $currentLanguage]) }}">{{ __('site.editions.title') }}</a>
+                    <a href="{{ $lotgCategory->route('laws.index', ['lang' => $currentLanguage]) }}">{{ $lotgCategory === \App\Support\LotgCategory::Futsal ? __('site.futsal.nav') : __('site.nav.laws') }}</a>
+                    <a href="{{ $lotgCategory->route('editions.index', ['lang' => $currentLanguage]) }}">{{ __('site.editions.title') }}</a>
                     @if ($showUpdatesNav)
-                        <a href="{{ route('updates.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.updates') }}</a>
+                        <a href="{{ $lotgCategory->route('updates.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.updates') }}</a>
                     @endif
                     @if ($showQasNav)
-                        <a href="{{ route('qas.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.qas') }}</a>
+                        <a href="{{ $lotgCategory->route('qas.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.qas') }}</a>
                     @endif
                 </nav>
             </div>

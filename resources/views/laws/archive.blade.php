@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', $selectedEdition?->name ? $selectedEdition->name.' | '.__('site.laws.index_title') : __('site.laws.index_title'))
+@php($categoryTitle = __($lotgCategory === \App\Support\LotgCategory::Futsal ? 'site.futsal.title' : 'site.laws.index_title'))
+
+@section('title', $selectedEdition?->name ? $selectedEdition->name.' | '.$categoryTitle : $categoryTitle)
 @section('meta_description', __('site.seo.archive_description', ['edition' => $selectedEdition?->name ?? __('site.editions.title')]))
 
 @section('content')
@@ -20,7 +22,7 @@
                 <h1>{{ $selectedEdition?->name ?? __('site.editions.title') }}</h1>
                 <p>{{ __('site.editions.archive_intro') }}</p>
                 <p class="stack-top">
-                    <a class="result-link" href="{{ route('editions.index', ['lang' => $language]) }}">{{ __('site.editions.back_to_editions') }}</a>
+                    <a class="result-link" href="{{ $lotgCategory->route('editions.index', ['lang' => $language]) }}">{{ __('site.editions.back_to_editions') }}</a>
                 </p>
             </section>
 
@@ -39,7 +41,7 @@
                     @forelse ($laws as $law)
                         <article class="law-list-item">
                             <h2>
-                                <a class="result-link" href="{{ route('laws.show', ['law' => $law, 'lang' => $language, 'edition' => $selectedEdition->id]) }}">
+                                <a class="result-link" href="{{ $lotgCategory->route('laws.show', ['law' => $law, 'lang' => $language, 'edition' => $selectedEdition->id]) }}">
                                     {{ __('site.laws.law_number', ['number' => $law->law_number]) }}: {{ $law->displayTitle($language) }}
                                 </a>
                             </h2>

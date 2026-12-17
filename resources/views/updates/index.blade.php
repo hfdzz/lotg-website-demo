@@ -12,7 +12,7 @@
 
     @if ($publishedEditions->isNotEmpty())
         <section class="card edition-browser">
-            <form action="{{ route('updates.index') }}" method="get" class="edition-selector-form">
+            <form action="{{ $lotgCategory->route('updates.index') }}" method="get" class="edition-selector-form">
                 <input type="hidden" name="lang" value="{{ $language }}">
                 <label>
                     <span class="law-meta">{{ __('site.editions.browse_updates_label') }}</span>

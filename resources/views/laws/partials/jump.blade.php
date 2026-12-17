@@ -3,7 +3,7 @@
         <h2 class="law-jump-title">{{ __('site.laws.jump_title') }}</h2>
     @endunless
 
-    <form class="law-jump-form {{ ! empty($compact ?? false) ? 'law-jump-form-compact' : '' }}" method="get" action="{{ route('laws.jump') }}" data-nav-pending-form>
+    <form class="law-jump-form {{ ! empty($compact ?? false) ? 'law-jump-form-compact' : '' }}" method="get" action="{{ $lotgCategory->route('laws.jump') }}" data-nav-pending-form>
         <input type="hidden" name="lang" value="{{ $language }}">
         <input type="hidden" name="edition" value="{{ $law->edition_id }}">
 

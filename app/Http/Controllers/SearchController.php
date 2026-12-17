@@ -21,9 +21,9 @@ class SearchController extends Controller
         $lawMatches = collect();
         $contentMatches = collect();
 
-        if ($query !== '') {
+        if ($query !== '' && $activeEdition) {
             $lawMatches = Law::published()
-                ->forEdition($activeEdition?->id)
+                ->forEdition($activeEdition->id)
                 ->where('law_number', 'like', '%'.$query.'%')
                 ->orderBy('sort_order')
                 ->get();
@@ -34,7 +34,7 @@ class SearchController extends Controller
                 ->join('content_nodes', 'content_nodes.id', '=', 'content_node_translations.content_node_id')
                 ->join('laws', 'laws.id', '=', 'content_nodes.law_id')
                 ->where('laws.status', 'published')
-                ->where('laws.edition_id', $activeEdition?->id)
+                ->where('laws.edition_id', $activeEdition->id)
                 ->where('content_nodes.is_published', true)
                 ->where('content_node_translations.status', 'published')
                 ->where('content_node_translations.language_code', $language)

@@ -30,7 +30,7 @@
                                 @foreach ($lawMatches as $law)
                                     <article class="result-card">
                                         <p class="eyebrow">{{ __('site.laws.law_number', ['number' => $law->law_number]) }}</p>
-                                        <h3><a class="result-link" href="{{ route('laws.show', $law).'?lang='.$language }}">{{ $law->displayTitle() }}</a></h3>
+                                        <h3><a class="result-link" href="{{ $lotgCategory->route('laws.show', $law).'?lang='.$language }}">{{ $law->displayTitle() }}</a></h3>
                                         <p class="law-meta">{{ __('site.search.open_law') }}</p>
                                     </article>
                                 @endforeach
@@ -48,13 +48,13 @@
                                     <article class="result-card">
                                         <p class="eyebrow">{{ __('site.search.in_law', ['number' => $translation->contentNode->law->law_number]) }}</p>
                                         <h3>
-                                            <a class="result-link" href="{{ route('laws.show', $translation->contentNode->law).'?lang='.$language }}">
+                                            <a class="result-link" href="{{ $lotgCategory->route('laws.show', $translation->contentNode->law).'?lang='.$language }}">
                                                 {{ $translation->title ?: $translation->contentNode->law->displayTitle() }}
                                             </a>
                                         </h3>
                                         <p class="law-meta">{{ $translation->search_excerpt }}</p>
                                         <p class="law-meta">
-                                            <a class="result-link" href="{{ route('laws.show', $translation->contentNode->law).'?lang='.$language }}">
+                                            <a class="result-link" href="{{ $lotgCategory->route('laws.show', $translation->contentNode->law).'?lang='.$language }}">
                                                 {{ __('site.search.go_to_law', ['title' => $translation->contentNode->law->displayTitle()]) }}
                                             </a>
                                         </p>

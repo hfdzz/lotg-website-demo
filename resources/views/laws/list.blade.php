@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', __('site.hub.laws_entry'))
-@section('meta_description', __('site.seo.laws_description'))
+@php($isFutsal = $lotgCategory === \App\Support\LotgCategory::Futsal)
+
+@section('title', $isFutsal ? __('site.futsal.title') : __('site.hub.laws_entry'))
+@section('meta_description', $isFutsal ? __('site.futsal.description') : __('site.seo.laws_description'))
 
 @section('content')
-    <!-- <a class="back-link" href="{{ route('laws.index', ['lang' => $language]) }}">{{ __('site.hub.back_to_hub') }}</a> -->
-
     <div class="lotg-hub-layout">
         @include('laws.partials.hub-nav', [
             'hubDocuments' => $hubDocuments,
@@ -17,27 +17,29 @@
         ])
 
         <div class="lotg-hub-main">
-            <section class="hero">
+            <section @class(['hero', 'futsal-hero' => $isFutsal])>
+                <h1>{{ $isFutsal ? __('site.futsal.title') : __('site.laws.football_index_title') }}</h1>
                 @if ($hasActiveEdition && $activeEdition)
-                    <h1>{{ __('site.laws.index_title') }}</h1>
                     <h2 class="hero-edition-years">{{ $activeEdition->year_start }}/{{ $activeEdition->year_end }}</h2>
                     <p class="hero-edition-name">{{ __('site.laws.edition_label', ['name' => $activeEdition->name]) }}</p>
-                @else
-                    <h1>{{ __('site.laws.index_title') }}</h1>
+                @elseif (! $isFutsal)
                     <p>{{ __('site.laws.index_intro') }}</p>
                 @endif
             </section>
 
+
             <section class="law-grid">
                 @if (! $hasActiveEdition)
                     <div class="card">
-                        <h2>{{ __('site.laws.unavailable_title') }}</h2>
-                        <p class="law-meta">{{ __('site.laws.unavailable_body') }}</p>
+                        <h2>{{ __($isFutsal ? 'site.futsal.unavailable_title' : 'site.laws.unavailable_title') }}</h2>
+                        <p class="law-meta">{{ __($isFutsal ? 'site.futsal.unavailable_body' : 'site.laws.unavailable_body') }}</p>
                     </div>
                 @else
                     @forelse ($laws as $law)
-                        <a class="law-link law-row-card card" href="{{ route('laws.show', ['law' => $law, 'lang' => $language]) }}">
-                            <img class="law-row-card-image" src="{{ $law->cardBackgroundImageUrl() }}" loading="lazy" decoding="async">
+                        <a class="law-link law-row-card card @if ($isFutsal) futsal-law-card @endif" href="{{ $lotgCategory->route('laws.show', ['law' => $law, 'lang' => $language]) }}">
+                            @unless($isFutsal)
+                                <img class="law-row-card-image" src="{{ $law->cardBackgroundImageUrl() }}" alt="" loading="lazy" decoding="async">
+                            @endunless
                             <div class="law-row-main">
                                 <p class="law-number">{{ __('site.laws.law_number', ['number' => $law->law_number]) }}</p>
                                 <h2>{{ $law->displayTitle($language) }}</h2>
@@ -76,7 +78,7 @@
                     <h2>{{ __('site.editions.more_title') }}</h2>
                     <p class="law-meta">{{ __('site.editions.more_body') }}</p>
                     <p class="stack-top">
-                        <a class="result-link" href="{{ route('editions.index', ['lang' => $language]) }}">{{ __('site.editions.browse_link') }}</a>
+                        <a class="result-link" href="{{ $lotgCategory->route('editions.index', ['lang' => $language]) }}">{{ __('site.editions.browse_link') }}</a>
                     </p>
                 </div>
             @endif

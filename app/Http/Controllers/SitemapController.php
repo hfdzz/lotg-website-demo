@@ -8,8 +8,10 @@ use App\Models\Edition;
 use App\Models\Law;
 use App\Services\LotgFeatureVisibility;
 use App\Services\LotgPublicCache;
+use App\Support\LotgCategory;
 use App\Support\LotgLanguage;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 
 class SitemapController extends Controller
 {
@@ -23,27 +25,48 @@ class SitemapController extends Controller
     {
         $urls = collect();
 
-        foreach (array_keys(LotgLanguage::supported()) as $language) {
-            $urls->push($this->url(route('laws.index', ['lang' => $language]), 'daily', '1.0'));
-            $urls->push($this->url(route('laws.index', ['lang' => $language]), 'daily', '0.9'));
-            $urls->push($this->url(route('editions.index', ['lang' => $language]), 'weekly', '0.5'));
+        foreach (LotgCategory::cases() as $category) {
+            $this->addCategoryUrls($urls, $category);
         }
 
-        $publishedEditions = $this->publicCache->publishedEditions();
-        $activeEditionId = Edition::current()?->id;
+        return response()
+            ->view('sitemap', ['urls' => $urls->unique('loc')->values()])
+            ->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
+
+    protected function addCategoryUrls(Collection $urls, LotgCategory $category): void
+    {
+        $languages = array_keys(LotgLanguage::supported());
+        $publishedEditions = $this->publicCache->publishedEditions($category);
+        $activeEdition = Edition::current($category);
+        $activeEditionId = $activeEdition?->id;
+
+        foreach ($languages as $language) {
+            $parameters = ['lang' => $language];
+            $urls->push($this->url($category->route('laws.index', $parameters), 'daily', '1.0'));
+            $urls->push($this->url($category->route('editions.index', $parameters), 'weekly', '0.5'));
+
+            if ($this->featureVisibility->availableForAnyPublishedEdition(LotgFeatureVisibility::FEATURE_LEGACY_UPDATES, $category)) {
+                $urls->push($this->url($category->route('updates.index', $parameters), 'weekly', '0.5'));
+            }
+
+            if ($this->featureVisibility->enabled(LotgFeatureVisibility::FEATURE_QAS, $activeEdition)) {
+                $urls->push($this->url($category->route('qas.index', $parameters), 'weekly', '0.5'));
+            }
+        }
 
         foreach ($publishedEditions as $edition) {
-            foreach (array_keys(LotgLanguage::supported()) as $language) {
+            foreach ($languages as $language) {
                 if ((int) $edition->id !== (int) $activeEditionId) {
-                    $urls->push($this->url(route('laws.index', [
+                    $urls->push($this->url($category->route('laws.index', [
                         'edition' => $edition->id,
                         'lang' => $language,
                     ]), 'weekly', '0.6'));
                 }
 
                 $this->publicCache->orderedPublishedLaws($edition->id)
-                    ->each(function (Law $law) use ($urls, $edition, $activeEditionId, $language): void {
-                        $urls->push($this->url(route('laws.show', array_filter([
+                    ->each(function (Law $law) use ($urls, $category, $edition, $activeEditionId, $language): void {
+                        $urls->push($this->url($category->route('laws.show', array_filter([
                             'law' => $law,
                             'edition' => (int) $edition->id !== (int) $activeEditionId ? $edition->id : null,
                             'lang' => $language,
@@ -52,10 +75,10 @@ class SitemapController extends Controller
 
                 if ($this->featureVisibility->enabled(LotgFeatureVisibility::FEATURE_DOCUMENTS, $edition)) {
                     $this->publicCache->orderedPublishedDocuments($edition->id, ['publishedPages'])
-                        ->each(function (Document $document) use ($urls, $edition, $activeEditionId, $language): void {
+                        ->each(function (Document $document) use ($urls, $category, $edition, $activeEditionId, $language): void {
                             if ($document->isCollection()) {
-                                $document->publishedPages->each(function (DocumentPage $page) use ($urls, $document, $edition, $activeEditionId, $language): void {
-                                    $urls->push($this->url(route('documents.page', array_filter([
+                                $document->publishedPages->each(function (DocumentPage $page) use ($urls, $category, $document, $edition, $activeEditionId, $language): void {
+                                    $urls->push($this->url($category->route('documents.page', array_filter([
                                         'document' => $document,
                                         'page' => $page->slug,
                                         'edition' => (int) $edition->id !== (int) $activeEditionId ? $edition->id : null,
@@ -66,7 +89,7 @@ class SitemapController extends Controller
                                 return;
                             }
 
-                            $urls->push($this->url(route('documents.show', array_filter([
+                            $urls->push($this->url($category->route('documents.show', array_filter([
                                 'document' => $document,
                                 'edition' => (int) $edition->id !== (int) $activeEditionId ? $edition->id : null,
                                 'lang' => $language,
@@ -76,19 +99,6 @@ class SitemapController extends Controller
             }
         }
 
-        foreach (array_keys(LotgLanguage::supported()) as $language) {
-            if ($this->featureVisibility->availableForAnyPublishedEdition(LotgFeatureVisibility::FEATURE_LEGACY_UPDATES)) {
-                $urls->push($this->url(route('updates.index', ['lang' => $language]), 'weekly', '0.5'));
-            }
-
-            if ($this->featureVisibility->enabled(LotgFeatureVisibility::FEATURE_QAS, Edition::current())) {
-                $urls->push($this->url(route('qas.index', ['lang' => $language]), 'weekly', '0.5'));
-            }
-        }
-
-        return response()
-            ->view('sitemap', ['urls' => $urls->unique('loc')->values()])
-            ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 
     protected function url(string $loc, string $changefreq, string $priority, mixed $lastmod = null): array

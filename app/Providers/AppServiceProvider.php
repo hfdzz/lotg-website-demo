@@ -20,6 +20,7 @@ use App\Policies\LawQaPolicy;
 use App\Policies\MediaAssetPolicy;
 use App\Services\LotgFeatureVisibility;
 use App\Services\LotgPublicCache;
+use App\Support\LotgCategory;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -61,6 +62,10 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('access-admin', function (User $user): bool {
             return $user->hasPermissionTo(Permission::ADMIN_ACCESS);
+        });
+
+        View::composer(['layouts.app', 'laws.*', 'documents.show', 'qas.*', 'search.index', 'updates.index'], function (ViewContract $view): void {
+            $view->with('lotgCategory', LotgCategory::current());
         });
 
         View::composer('layouts.app', function (ViewContract $view): void {

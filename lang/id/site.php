@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'futsal' => [
+        'nav' => 'Aturan Futsal',
+        'title' => 'Aturan Permainan Futsal',
+        'description' => 'Jelajahi aturan, interpretasi, dan edisi Aturan Permainan Futsal.',
+        'unavailable_title' => 'Edisi perdana Aturan Futsal sedang disiapkan',
+        'unavailable_body' => 'Aturan futsal akan ditampilkan di sini setelah edisi pertama diterbitkan.',
+    ],
     'brand' => 'Aturan Permainan',
     'seo' => [
         'default_description' => 'Akses Aturan Permainan sepak bola untuk membantu wasit, pelatih, pemain, dan pemangku kompetisi di Indonesia memahami penerapan LotG secara konsisten.',
@@ -56,6 +63,7 @@ return [
     'laws' => [
         'law_number' => 'Aturan :number',
         'index_title' => 'Aturan Permainan',
+        'football_index_title' => 'Aturan Permainan Sepak Bola',
         'index_intro' => 'Edisi aktif saat ini belum tersedia untuk ditampilkan ke publik.',
         'edition_label' => 'Edisi: :name',
         'view_law' => 'Lihat aturan',

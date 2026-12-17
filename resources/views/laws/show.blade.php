@@ -6,7 +6,9 @@
     'title' => $law->displayTitle($language),
 ]))
 @section('og_type', 'article')
-@section('og_image', $law->cardBackgroundImageUrl())
+@if ($lotgCategory === \App\Support\LotgCategory::Football)
+    @section('og_image', $law->cardBackgroundImageUrl())
+@endif
 @section('body_class', 'has-mobile-law-context')
 @section('mobile_header_title', __('site.laws.law_number', ['number' => $law->law_number]).': '.$law->displayTitle($language))
 @section('mobile_law_context', __('site.laws.law_number', ['number' => $law->law_number]).': '.$law->displayTitle($language))
@@ -24,17 +26,17 @@
         ], fn ($value) => $value !== null && $value !== '');
     @endphp
 
-    <a class="back-link" href="{{ route('laws.index', $lawListRouteParameters) }}">{{ __('site.laws.back') }}</a>
+    <a class="back-link" href="{{ $lotgCategory->route('laws.index', $lawListRouteParameters) }}">{{ __('site.laws.back') }}</a>
 
     @section('mobile_law_prev')
         @if ($previousLaw)
-            {{ route('laws.show', array_filter(['law' => $previousLaw, 'lang' => $language, 'edition' => $editionQueryId ?? null], fn ($value) => $value !== null && $value !== '')) }}
+            {{ $lotgCategory->route('laws.show', array_filter(['law' => $previousLaw, 'lang' => $language, 'edition' => $editionQueryId ?? null], fn ($value) => $value !== null && $value !== '')) }}
         @endif
     @endsection
 
     @section('mobile_law_next')
         @if ($nextLaw)
-            {{ route('laws.show', array_filter(['law' => $nextLaw, 'lang' => $language, 'edition' => $editionQueryId ?? null], fn ($value) => $value !== null && $value !== '')) }}
+            {{ $lotgCategory->route('laws.show', array_filter(['law' => $nextLaw, 'lang' => $language, 'edition' => $editionQueryId ?? null], fn ($value) => $value !== null && $value !== '')) }}
         @endif
     @endsection
 
@@ -48,7 +50,7 @@
             <p>{{ $law->displayDescription($language) ?: __('site.laws.hero_intro') }}</p>
             <div class="law-hero-nav">
                 @if ($previousLaw)
-                    <a class="law-nav-link" href="{{ route('laws.show', array_filter(['law' => $previousLaw, 'lang' => $language, 'edition' => $editionQueryId ?? null], fn ($value) => $value !== null && $value !== '')) }}" data-nav-pending-link>
+                    <a class="law-nav-link" href="{{ $lotgCategory->route('laws.show', array_filter(['law' => $previousLaw, 'lang' => $language, 'edition' => $editionQueryId ?? null], fn ($value) => $value !== null && $value !== '')) }}" data-nav-pending-link>
                         <div class="law-nav-label">{{ __('site.laws.previous_law') }}</div>
                         <div class="left">
                             <span class="law-nav-arrow" aria-hidden="true">&larr;</span>
@@ -58,7 +60,7 @@
                 @endif
 
                 @if ($nextLaw)
-                    <a class="law-nav-link" href="{{ route('laws.show', array_filter(['law' => $nextLaw, 'lang' => $language, 'edition' => $editionQueryId ?? null], fn ($value) => $value !== null && $value !== '')) }}" data-nav-pending-link>
+                    <a class="law-nav-link" href="{{ $lotgCategory->route('laws.show', array_filter(['law' => $nextLaw, 'lang' => $language, 'edition' => $editionQueryId ?? null], fn ($value) => $value !== null && $value !== '')) }}" data-nav-pending-link>
                         <div class="law-nav-label">{{ __('site.laws.next_law') }}</div>
                         <div class="right">
                             <span>{{ __('site.laws.law_number', ['number' => $nextLaw->law_number]) }}</span>
