@@ -17,6 +17,21 @@
         ])
 
         <div class="lotg-hub-main">
+            @unless($isFutsal)
+                <a class="futsal-promo" href="{{ route('futsal.laws.index', ['lang' => $language]) }}">
+                    <img class="futsal-promo-image" src="{{ asset('statics/futsal-court-banner.webp') }}" alt="" width="1536" height="1024">
+                    <span class="futsal-promo-copy">
+                        <span class="futsal-promo-label">{{ __('site.futsal.promo_label') }}</span>
+                        <strong class="futsal-promo-title">{{ __('site.futsal.title') }}</strong>
+                    </span>
+                    <span class="futsal-promo-action" aria-hidden="true">
+                        <span class="futsal-promo-action-label">{{ __('site.futsal.cta') }}</span>
+                        <svg class="futsal-promo-arrow" viewBox="0 0 24 24" fill="none" focusable="false">
+                            <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                </a>
+            @endunless
             <section @class(['hero', 'futsal-hero' => $isFutsal])>
                 <h1>{{ $isFutsal ? __('site.futsal.title') : __('site.laws.football_index_title') }}</h1>
                 @if ($hasActiveEdition && $activeEdition)

@@ -5,6 +5,8 @@ return [
         'nav' => 'Futsal Laws',
         'title' => 'Futsal Laws of the Game',
         'description' => 'Explore the rules, interpretations, and editions of the Futsal Laws of the Game.',
+        'promo_label' => 'Also explore',
+        'cta' => 'Explore futsal laws',
         'unavailable_title' => 'The first Futsal edition is on its way',
         'unavailable_body' => 'Futsal laws will appear here when the first edition is published.',
     ],

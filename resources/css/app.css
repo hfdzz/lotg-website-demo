@@ -1035,6 +1035,95 @@ button.is-disabled:hover {
     /* background: linear-gradient(90deg, #d5f1f5 0%, var(--accent-soft) 100%); */
 }
 
+.futsal-promo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    margin-bottom: 1.25rem;
+    padding: 1.55rem .85rem;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: .375rem;
+    background: #082f28;
+    color: #f0fff9;
+    text-decoration: none;
+}
+
+.futsal-promo-image,
+.futsal-promo::before {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.futsal-promo-image {
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 93%;
+}
+
+.futsal-promo::before {
+    z-index: -1;
+    content: '';
+    background: linear-gradient(105deg, rgba(5, 37, 31, .96), rgba(5, 50, 43, .88) 45%, rgba(5, 50, 43, .55) 75%, rgba(5, 37, 31, .83));
+}
+
+.futsal-promo-copy {
+    display: grid;
+    gap: .12rem;
+}
+
+.futsal-promo-title {
+    font-size: 1.0625rem;
+    font-weight: 750;
+    line-height: 1.25;
+}
+
+.futsal-promo-label {
+    color: #adf5db;
+    font-size: .8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.futsal-promo-action {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: .5rem;
+    margin-inline-start: auto;
+    color: #adf5db;
+    font-size: .875rem;
+    font-weight: 700;
+}
+
+.futsal-promo-arrow {
+    width: 1.4rem;
+    height: 1.4rem;
+}
+
+.futsal-promo:hover {
+    color: #fff;
+}
+
+.futsal-promo:hover .futsal-promo-action {
+    color: #fff;
+}
+
+@media (max-width: 560px) {
+    .futsal-promo-action-label {
+        display: none;
+    }
+}
+
+.futsal-promo:focus-visible {
+    outline: 3px solid #138068;
+    outline-offset: 3px;
+}
+
 .futsal-hero h1,
 .futsal-hero .hero-edition-years {
     color: #08735e;

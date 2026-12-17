@@ -5,6 +5,8 @@ return [
         'nav' => 'Aturan Futsal',
         'title' => 'Aturan Permainan Futsal',
         'description' => 'Jelajahi aturan, interpretasi, dan edisi Aturan Permainan Futsal.',
+        'promo_label' => 'Jelajahi juga',
+        'cta' => 'Lihat aturan futsal',
         'unavailable_title' => 'Edisi perdana Aturan Futsal sedang disiapkan',
         'unavailable_body' => 'Aturan futsal akan ditampilkan di sini setelah edisi pertama diterbitkan.',
     ],

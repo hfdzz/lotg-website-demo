@@ -17,7 +17,7 @@ class FutsalCategoryTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_laws_stay_in_their_category(): void
+    public function test_homepage_promotes_futsal_and_public_laws_stay_in_their_category(): void
     {
         $this->withoutVite();
         $football = $this->edition('football-2026', LotgCategory::Football, true);
@@ -30,6 +30,9 @@ class FutsalCategoryTest extends TestCase
             ->assertSee(route('futsal.laws.index', ['lang' => 'en']))
             ->assertSeeInOrder([
                 'class="lotg-hub-main"',
+                'class="futsal-promo"',
+                'class="futsal-promo-image"',
+                '<svg class="futsal-promo-arrow"',
                 '<h1>Football Laws of the Game</h1>',
                 'class="law-grid"',
             ], false)
