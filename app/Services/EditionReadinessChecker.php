@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\LotgCategory;
 use App\Models\ContentNode;
 use App\Models\ContentNodeTranslation;
 use App\Models\Document;
@@ -355,7 +356,8 @@ class EditionReadinessChecker
      */
     protected function checkRequiredDocuments(Edition $edition): array
     {
-        $requiredSlugs = collect(config('lotg.required_document_slugs', []))
+        $configKey = $edition->category === LotgCategory::Futsal ? 'lotg.futsal_required_document_slugs' : 'lotg.required_document_slugs';
+        $requiredSlugs = collect(config($configKey, []))
             ->filter(fn ($slug) => is_string($slug) && $slug !== '')
             ->values();
 

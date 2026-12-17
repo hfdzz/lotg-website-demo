@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\LotgCategory;
 use App\Models\Edition;
 use App\Models\FeatureVisibility;
 
@@ -79,12 +80,14 @@ class LotgFeatureVisibility
             }
         }
 
-        return $this->globalRedirectUrl($featureKey);
+        $category = $edition instanceof Edition ? $edition->category : LotgCategory::current();
+
+        return $category === LotgCategory::Football ? $this->globalRedirectUrl($featureKey) : null;
     }
 
-    public function availableForAnyPublishedEdition(string $featureKey): bool
+    public function availableForAnyPublishedEdition(string $featureKey, ?LotgCategory $category = null): bool
     {
-        $publishedEditionIds = collect($this->publicCache->publishedEditionIds());
+        $publishedEditionIds = collect($this->publicCache->publishedEditionIds($category));
 
         if ($publishedEditionIds->isEmpty()) {
             return $this->enabled($featureKey, null);

@@ -81,6 +81,7 @@ class EditionJsonExporter
                 'year_end' => $edition->year_end,
                 'status' => $edition->status,
                 'is_active' => $edition->is_active,
+                'category' => $edition->category->value,
             ],
             'media_assets' => $mediaAssets
                 ->map(fn (MediaAsset $mediaAsset) => $this->exportMediaAsset($mediaAsset))

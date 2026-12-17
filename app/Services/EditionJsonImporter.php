@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\LotgCategory;
 use App\Models\ChangelogEntry;
 use App\Models\ContentNode;
 use App\Models\ContentNodeTranslation;
@@ -43,7 +44,13 @@ class EditionJsonImporter
 
         return DB::transaction(function () use ($payload, $targetEdition, $replace) {
             $warnings = [];
-            $edition = $this->resolveEdition($payload, $targetEdition, $warnings);
+            $edition = $this->previewEdition($payload, $targetEdition);
+            if ($edition->category !== $this->importCategory($payload, $targetEdition)) {
+                throw new InvalidArgumentException('The import category must match the target edition category.');
+            }
+            if (! $edition->exists) {
+                $edition->save();
+            }
 
             $hasExistingContent = $edition->laws()->exists() || $edition->documents()->exists();
 
@@ -129,6 +136,10 @@ class EditionJsonImporter
 
         $edition = $this->previewEdition($payload, $targetEdition);
 
+        if ($edition->category !== $this->importCategory($payload, $targetEdition)) {
+            $errors[] = 'The import category must match the target edition category.';
+        }
+
         $this->inspectImportTarget($edition, Arr::get($payload, 'edition', []), $replace, $warnings, $errors);
 
         $knownMediaKeys = $this->analyzeMediaAssets(Arr::get($payload, 'media_assets', []), $warnings, $errors);
@@ -143,39 +154,6 @@ class EditionJsonImporter
             'errors' => $errors,
             'can_import' => $errors === [],
         ];
-    }
-
-    /**
-     * @param array<string, mixed> $payload
-     * @param array<int, string> $warnings
-     */
-    protected function resolveEdition(array $payload, ?Edition $targetEdition, array &$warnings): Edition
-    {
-        $editionData = Arr::get($payload, 'edition', []);
-        $payloadCode = trim((string) ($editionData['code'] ?? ''));
-
-        if ($payloadCode === '') {
-            throw new InvalidArgumentException('Edition code is required in the import payload.');
-        }
-
-        if ($targetEdition) {
-            return $targetEdition;
-        }
-
-        $existingEdition = Edition::query()->where('code', $payloadCode)->first();
-
-        if ($existingEdition) {
-            return $existingEdition;
-        }
-
-        return Edition::create([
-            'name' => (string) ($editionData['name'] ?? $payloadCode),
-            'code' => $payloadCode,
-            'year_start' => (int) ($editionData['year_start'] ?? now()->year),
-            'year_end' => (int) ($editionData['year_end'] ?? now()->year + 1),
-            'status' => (string) ($editionData['status'] ?? 'draft'),
-            'is_active' => false,
-        ]);
     }
 
     /**
@@ -250,7 +228,17 @@ class EditionJsonImporter
             'year_end' => (int) ($editionData['year_end'] ?? now()->year + 1),
             'status' => (string) ($editionData['status'] ?? 'draft'),
             'is_active' => false,
+            'category' => $this->importCategory($payload, $targetEdition),
         ]);
+    }
+
+    protected function importCategory(array $payload, ?Edition $targetEdition): LotgCategory
+    {
+        $value = Arr::get($payload, 'edition.category');
+
+        return (is_string($value) ? LotgCategory::tryFrom($value) : null)
+            ?? $targetEdition?->category
+            ?? LotgCategory::Football;
     }
 
     /**
@@ -1293,6 +1281,13 @@ class EditionJsonImporter
 
         if (! is_array($payload['edition'] ?? null)) {
             throw new InvalidArgumentException('Edition import payload must include an edition object.');
+        }
+
+        if (array_key_exists('category', $payload['edition'])) {
+            $category = $payload['edition']['category'];
+            if (! is_string($category) || LotgCategory::tryFrom($category) === null) {
+                throw new InvalidArgumentException('Edition category must be football or futsal.');
+            }
         }
 
         if (! is_array($payload['laws'] ?? null)) {

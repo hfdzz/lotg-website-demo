@@ -6,6 +6,7 @@ use App\Models\ChangelogEntry;
 use App\Models\Document;
 use App\Models\Edition;
 use App\Models\Law;
+use App\Support\LotgCategory;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -14,15 +15,16 @@ use Illuminate\Support\Str;
 
 class LotgPublicCache
 {
-    protected bool $hasResolvedActiveEdition = false;
+    /** @var array<string, Edition|null> */
+    protected array $resolvedActiveEditions = [];
 
-    protected ?Edition $resolvedActiveEdition = null;
-
-    public function activeEditionId(): ?int
+    public function activeEditionId(?LotgCategory $category = null): ?int
     {
+        $category ??= LotgCategory::current();
         $editionId = Cache::rememberForever(
-            $this->globalKey('active-edition-id'),
+            $this->globalKey('active-edition-id-'.$category->value),
             fn () => Edition::query()
+                ->forCategory($category)
                 ->active()
                 ->published()
                 ->orderByDesc('year_start')
@@ -32,25 +34,25 @@ class LotgPublicCache
         return $editionId ? (int) $editionId : null;
     }
 
-    public function activeEdition(): ?Edition
+    public function activeEdition(?LotgCategory $category = null): ?Edition
     {
-        if ($this->hasResolvedActiveEdition) {
-            return $this->resolvedActiveEdition;
+        $category ??= LotgCategory::current();
+        if (! array_key_exists($category->value, $this->resolvedActiveEditions)) {
+            $editionId = $this->activeEditionId($category);
+            $this->resolvedActiveEditions[$category->value] = $editionId ? Edition::query()->find($editionId) : null;
         }
 
-        $this->hasResolvedActiveEdition = true;
-
-        $editionId = $this->activeEditionId();
-        $this->resolvedActiveEdition = $editionId ? Edition::query()->find($editionId) : null;
-
-        return $this->resolvedActiveEdition;
+        return $this->resolvedActiveEditions[$category->value];
     }
 
-    public function publishedEditionIds(): array
+    public function publishedEditionIds(?LotgCategory $category = null): array
     {
+        $category ??= LotgCategory::current();
+
         return Cache::rememberForever(
-            $this->globalKey('published-edition-ids'),
+            $this->globalKey('published-edition-ids-'.$category->value),
             fn () => Edition::query()
+                ->forCategory($category)
                 ->published()
                 ->orderByDesc('year_start')
                 ->orderByDesc('year_end')
@@ -60,9 +62,9 @@ class LotgPublicCache
         );
     }
 
-    public function publishedEditions(): EloquentCollection
+    public function publishedEditions(?LotgCategory $category = null): EloquentCollection
     {
-        return $this->orderedModels(Edition::class, $this->publishedEditionIds());
+        return $this->orderedModels(Edition::class, $this->publishedEditionIds($category));
     }
 
     public function orderedPublishedLaws(?int $editionId, array $with = []): EloquentCollection
@@ -165,8 +167,7 @@ class LotgPublicCache
     public function touchGlobal(): void
     {
         Cache::forever($this->versionKey('global'), $this->newVersionToken());
-        $this->hasResolvedActiveEdition = false;
-        $this->resolvedActiveEdition = null;
+        $this->resolvedActiveEditions = [];
     }
 
     public function touchEdition(?int $editionId): void

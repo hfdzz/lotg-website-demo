@@ -3,13 +3,14 @@
 namespace Database\Seeders;
 
 use App\Models\Edition;
+use App\Support\LotgCategory;
 use Illuminate\Database\Seeder;
 
 class EditionSeeder extends Seeder
 {
     public function run(): void
     {
-        Edition::query()->update(['is_active' => false]);
+        Edition::query()->forCategory(LotgCategory::Football)->update(['is_active' => false]);
 
         Edition::updateOrCreate(
             ['name' => '2024/25 [SEEDER]'],

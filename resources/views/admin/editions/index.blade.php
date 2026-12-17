@@ -103,7 +103,7 @@
                 @forelse ($editions as $edition)
                     <article class="result-card @if ($edition->is_active) active-edition @endif">
                         <h3>{{ $edition->name }}</h3>
-                        <p class="law-meta">Code: {{ $edition->code }} | Years: {{ $edition->year_start }}/{{ $edition->year_end }} | Publication: {{ $edition->status }} | Active: {{ $edition->is_active ? 'yes' : 'no' }}</p>
+                        <p class="law-meta">{{ $edition->category->label() }} | Code: {{ $edition->code }} | Years: {{ $edition->year_start }}/{{ $edition->year_end }} | Publication: {{ $edition->status }} | Active: {{ $edition->is_active ? 'yes' : 'no' }}</p>
                         <p class="law-meta">
                             <a class="result-link" href="{{ route('admin.laws.index', ['edition' => $edition]) }}">Manage laws in this edition</a>
                             | <a class="result-link" href="{{ route('admin.editions.index', ['edition' => $edition->id]) }}">Edit this edition</a>
@@ -188,6 +188,14 @@
                     <input type="text" name="name" value="{{ old('name') }}" data-edition-name-input>
                 </label>
                 <label>
+                    <div class="law-meta">Category</div>
+                    <select name="category">
+                        @foreach (\App\Support\LotgCategory::cases() as $category)
+                            <option value="{{ $category->value }}" @selected(old('category', $selectedEdition?->category->value ?? 'football') === $category->value)>{{ $category->label() }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label>
                     <div class="law-meta">Code</div>
                     <input type="text" name="code" value="{{ old('code') }}" placeholder="Auto: edition-name" data-edition-code-input>
                 </label>
@@ -211,7 +219,7 @@
                     <select name="copy_from_edition_id">
                         <option value="">Do not copy</option>
                         @foreach ($editions as $edition)
-                            <option value="{{ $edition->id }}" @selected((string) $copyEditionDefault === (string) $edition->id)>{{ $edition->name }}</option>
+                            <option value="{{ $edition->id }}" @selected((string) $copyEditionDefault === (string) $edition->id)>{{ $edition->category->label() }} · {{ $edition->name }}</option>
                         @endforeach
                     </select>
                 </label>
@@ -277,7 +285,7 @@
                         <select name="target_edition_id">
                             <option value="">Use or create from JSON edition code</option>
                             @foreach ($editions as $edition)
-                                <option value="{{ $edition->id }}" @selected((string) $importTargetDefault === (string) $edition->id)>{{ $edition->name }} ({{ $edition->code }})</option>
+                                <option value="{{ $edition->id }}" @selected((string) $importTargetDefault === (string) $edition->id)>{{ $edition->category->label() }} · {{ $edition->name }} ({{ $edition->code }})</option>
                             @endforeach
                         </select>
                     </label>
@@ -315,7 +323,7 @@
                         <div class="law-meta">Edition</div>
                         <select name="edition" onchange="this.form.submit()">
                             @foreach ($editions as $edition)
-                                <option value="{{ $edition->id }}" @selected($selectedEdition?->id === $edition->id)>{{ $edition->name }}@if ($edition->is_active) (active) @endif</option>
+                                <option value="{{ $edition->id }}" @selected($selectedEdition?->id === $edition->id)>{{ $edition->category->label() }} · {{ $edition->name }}@if ($edition->is_active) (active) @endif</option>
                             @endforeach
                         </select>
                     </label>

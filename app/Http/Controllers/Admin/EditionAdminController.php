@@ -9,12 +9,14 @@ use App\Services\EditionContentCopier;
 use App\Services\EditionReadinessChecker;
 use App\Services\LotgFeatureVisibility;
 use App\Services\LotgPublicCache;
+use App\Support\LotgCategory;
 use App\Support\UniqueSlugSuffixer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class EditionAdminController extends Controller
@@ -81,20 +83,26 @@ class EditionAdminController extends Controller
     {
         $this->authorize('create', Edition::class);
 
+        $category = LotgCategory::from($request->validate([
+            'category' => ['sometimes', 'required', Rule::enum(LotgCategory::class)],
+        ])['category'] ?? LotgCategory::Football->value);
+
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:editions,name'],
+            'name' => ['required', 'string', 'max:255', Rule::unique('editions')->where('category', $category->value)],
             'code' => ['nullable', 'string', 'max:255', 'unique:editions,code'],
             'year_start' => ['required', 'integer', 'min:1900', 'max:9999'],
             'year_end' => ['required', 'integer', 'min:1900', 'max:9999', 'gte:year_start'],
             'status' => ['required', 'in:draft,published'],
-            'copy_from_edition_id' => ['nullable', 'integer', 'exists:editions,id'],
+            'copy_from_edition_id' => ['nullable', 'integer', Rule::exists('editions', 'id')->where('category', $category->value)],
         ]);
 
-        $edition = DB::transaction(function () use ($validated) {
-            $shouldBeActive = $validated['status'] === 'published' && ! Edition::query()->active()->published()->exists();
+        $edition = DB::transaction(function () use ($validated, $category) {
+            $editions = Edition::query()->forCategory($category);
+            (clone $editions)->orderBy('id')->lockForUpdate()->get(['id']);
+            $shouldBeActive = $validated['status'] === 'published' && ! (clone $editions)->active()->published()->exists();
 
             if ($shouldBeActive) {
-                Edition::query()->update(['is_active' => false]);
+                (clone $editions)->active()->update(['is_active' => false]);
             }
 
             $edition = Edition::create([
@@ -104,10 +112,11 @@ class EditionAdminController extends Controller
                 'year_end' => $validated['year_end'],
                 'status' => $validated['status'],
                 'is_active' => $shouldBeActive,
+                'category' => $category,
             ]);
 
             if (! empty($validated['copy_from_edition_id'])) {
-                $sourceEdition = Edition::query()->find($validated['copy_from_edition_id']);
+                $sourceEdition = $editions->find($validated['copy_from_edition_id']);
 
                 if ($sourceEdition) {
                     $this->contentCopier->copy($sourceEdition, $edition);
@@ -125,7 +134,7 @@ class EditionAdminController extends Controller
         $this->publicCache->touchEdition($edition->id);
 
         return redirect()
-            ->route('admin.editions.index')
+            ->route('admin.editions.index', ['edition' => $edition->id])
             ->with('status', 'Edition created.');
     }
 
@@ -134,41 +143,45 @@ class EditionAdminController extends Controller
         $this->authorize('update', $edition);
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:editions,name,'.$edition->id],
+            'name' => ['required', 'string', 'max:255', Rule::unique('editions')->where('category', $edition->category->value)->ignore($edition)],
             'code' => ['nullable', 'string', 'max:255', 'unique:editions,code,'.$edition->id],
             'year_start' => ['required', 'integer', 'min:1900', 'max:9999'],
             'year_end' => ['required', 'integer', 'min:1900', 'max:9999', 'gte:year_start'],
             'status' => ['required', 'in:draft,published'],
         ]);
 
-        $shouldBeActive = $request->boolean('set_active')
-            || ($edition->is_active && ! Edition::query()->whereKeyNot($edition->id)->active()->exists());
+        DB::transaction(function () use ($request, $edition, $validated) {
+            $editions = Edition::query()->forCategory($edition->category);
+            (clone $editions)->orderBy('id')->lockForUpdate()->get(['id']);
+            $edition->refresh();
+            $otherEditions = $editions->whereKeyNot($edition->id);
+            $shouldBeActive = $request->boolean('set_active')
+                || ($edition->is_active && ! (clone $otherEditions)->active()->exists());
 
-        $requiresReadiness = ($edition->status !== 'published' && $validated['status'] === 'published')
-            || (! $edition->is_active && $shouldBeActive);
+            $requiresReadiness = ($edition->status !== 'published' && $validated['status'] === 'published')
+                || (! $edition->is_active && $shouldBeActive);
 
-        if ($shouldBeActive && $validated['status'] !== 'published') {
-            return back()
-                ->withErrors(['status' => 'Only a published edition can be active.'])
-                ->withInput();
-        }
+            if ($shouldBeActive && $validated['status'] !== 'published') {
+                throw ValidationException::withMessages(['status' => 'Only a published edition can be active.']);
+            }
 
-        if ($requiresReadiness) {
-            $this->assertReadyForPublication($edition);
-        }
+            if ($requiresReadiness) {
+                $this->assertReadyForPublication($edition);
+            }
 
-        if ($shouldBeActive) {
-            Edition::query()->whereKeyNot($edition->id)->update(['is_active' => false]);
-        }
+            if ($shouldBeActive) {
+                $otherEditions->active()->update(['is_active' => false]);
+            }
 
-        $edition->update([
-            'name' => $validated['name'],
-            'code' => $this->makeCode($validated['code'] ?? null, $validated['name'], $edition),
-            'year_start' => $validated['year_start'],
-            'year_end' => $validated['year_end'],
-            'status' => $validated['status'],
-            'is_active' => $shouldBeActive,
-        ]);
+            $edition->update([
+                'name' => $validated['name'],
+                'code' => $this->makeCode($validated['code'] ?? null, $validated['name'], $edition),
+                'year_start' => $validated['year_start'],
+                'year_end' => $validated['year_end'],
+                'status' => $validated['status'],
+                'is_active' => $shouldBeActive,
+            ]);
+        });
 
         $this->publicCache->touchGlobal();
         $this->publicCache->touchEdition($edition->id);
@@ -217,10 +230,7 @@ class EditionAdminController extends Controller
                 ->withErrors(['edition' => $this->readinessFailureMessage($report)]);
         }
 
-        Edition::query()->update(['is_active' => false]);
-        $edition->update(['is_active' => true]);
-        $this->publicCache->touchGlobal();
-        $this->publicCache->touchEdition($edition->id);
+        $this->setActive($edition);
 
         return redirect()
             ->route('admin.editions.index')
@@ -235,14 +245,29 @@ class EditionAdminController extends Controller
             return back()->withErrors(['status' => 'Only a published edition can be active.']);
         }
 
-        Edition::query()->update(['is_active' => false]);
-        $edition->update(['is_active' => true]);
-        $this->publicCache->touchGlobal();
-        $this->publicCache->touchEdition($edition->id);
+        $this->setActive($edition);
 
         return redirect()
             ->route('admin.editions.index')
             ->with('status', 'Edition force-activated. Blocking completeness checks were bypassed.');
+    }
+
+    protected function setActive(Edition $edition): void
+    {
+        DB::transaction(function () use ($edition) {
+            $editions = Edition::query()->forCategory($edition->category);
+            (clone $editions)->orderBy('id')->lockForUpdate()->get(['id']);
+            $edition->refresh();
+
+            if ($edition->status !== 'published') {
+                throw ValidationException::withMessages(['status' => 'Only a published edition can be active.']);
+            }
+
+            $editions->whereKeyNot($edition->id)->active()->update(['is_active' => false]);
+            $edition->update(['is_active' => true]);
+        });
+        $this->publicCache->touchGlobal();
+        $this->publicCache->touchEdition($edition->id);
     }
 
     public function destroy(Edition $edition): RedirectResponse

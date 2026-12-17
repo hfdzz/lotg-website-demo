@@ -50,4 +50,8 @@ return [
         static fn (string $slug) => trim($slug),
         explode(',', (string) env('LOTG_REQUIRED_DOCUMENT_SLUGS', ''))
     ))),
+    'futsal_required_document_slugs' => array_values(array_filter(array_map(
+        static fn (string $slug) => trim($slug),
+        explode(',', (string) env('LOTG_FUTSAL_REQUIRED_DOCUMENT_SLUGS', ''))
+    ))),
 ];
