@@ -3,13 +3,15 @@
 @section('title', 'Admin | Updates')
 
 @section('content')
-    <a class="back-link" href="{{ route('admin.laws.index', ['edition' => $edition]) }}">Back to admin laws</a>
+    <a class="back-link" href="{{ route('admin.home', ['edition' => $edition->id]) }}">Back to {{ $edition->category->label() }} admin</a>
 
     <section class="hero">
-        <p class="eyebrow">Admin</p>
+        <p class="eyebrow">{{ $edition->category->label() }}</p>
         <h1>Update entries for {{ $edition->name }}</h1>
         <p>Manage the public changelog entries for the current working edition.</p>
     </section>
+
+    @include('admin.partials.edition-switcher', ['selectedEdition' => $edition, 'editionSwitcherTarget' => 'changelog'])
 
     @if (session('status'))
         <div class="card surface-note flash-message flash-message-success">

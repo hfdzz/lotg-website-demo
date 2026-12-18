@@ -9,6 +9,7 @@ use App\Models\Edition;
 use App\Models\Law;
 use App\Models\MediaAsset;
 use App\Services\LotgPublicCache;
+use App\Support\AdminEditionContext;
 use App\Support\LotgLanguage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -34,7 +35,7 @@ class NodeAdminController extends Controller
         $node->load(['translations', 'mediaAssets', 'children']);
         
         return view('admin.nodes.edit', [
-            'editions' => Edition::query()->orderByDesc('year_start')->get(),
+            'editions' => AdminEditionContext::editions($edition->category)->get(),
             'selectedEdition' => $edition,
             'law' => $law,
             'node' => $node,

@@ -22,7 +22,7 @@
         && $umamiWebsiteId !== ''
         && ! request()->routeIs('admin.*', 'login');
     $ogImageUrl = trim($__env->yieldContent('og_image', asset('statics/logo_pssi_tulisan.png')));
-    $layoutActiveEdition = \App\Models\Edition::current();
+    $layoutActiveEdition = request()->routeIs('admin.*') ? null : \App\Models\Edition::current();
     $structuredData = [
         '@context' => 'https://schema.org',
         '@type' => 'WebSite',
@@ -230,13 +230,11 @@
                         <!-- <span>{{ __('site.brand') }}</span> -->
                     </a>
                     <p>{{ __('site.footer.description') }}</p>
-                    <p class="site-footer-edition">
-                        @if ($layoutActiveEdition)
-                            {{ __('site.footer.edition', ['edition' => $layoutActiveEdition->name]) }}
-                        @else
-                            {{ __('site.footer.no_edition') }}
-                        @endif
-                    </p>
+                    @unless (request()->routeIs('admin.*'))
+                        <p class="site-footer-edition">
+                            {{ $layoutActiveEdition ? __('site.footer.edition', ['edition' => $layoutActiveEdition->name]) : __('site.footer.no_edition') }}
+                        </p>
+                    @endunless
                 </div>
                 <nav class="site-footer-nav" aria-label="{{ __('site.footer.browse') }}">
                     <a href="{{ $lotgCategory->route('laws.index', ['lang' => $currentLanguage]) }}">{{ $lotgCategory === \App\Support\LotgCategory::Futsal ? __('site.futsal.nav') : __('site.nav.laws') }}</a>

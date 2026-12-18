@@ -4,10 +4,10 @@
 
 @section('content')
     <section class="hero">
-        <p class="eyebrow">Admin</p>
+        <p class="eyebrow">{{ $selectedEdition->category->label() }}</p>
         <h1>Manage Q&amp;A</h1>
         <p>Choose a law, then manage its simple or multiple-choice Q&amp;A items.</p>
-        <p><a class="result-link" href="{{ route('admin.home') }}">Back to admin</a></p>
+        <p><a class="result-link" href="{{ route('admin.home', ['edition' => $selectedEdition->id]) }}">Back to {{ $selectedEdition->category->label() }} admin</a></p>
     </section>
 
     @if (session('status'))

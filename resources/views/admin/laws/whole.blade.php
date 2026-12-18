@@ -6,7 +6,7 @@
     <a class="back-link" href="{{ route('admin.laws.index', ['edition' => $selectedEdition]) }}">Back to admin laws</a>
 
     <section class="hero">
-        <p class="eyebrow">{{ $selectedEdition->name }}</p>
+        <p class="eyebrow">{{ $selectedEdition->category->label() }} · {{ $selectedEdition->name }}</p>
         <h1>{{ $law ? 'Edit law '.$law->law_number : 'Create whole law' }}</h1>
         @if ($law)
             <p><a class="result-link" href="{{ route('admin.laws.edit', ['edition' => $selectedEdition, 'law' => $law]) }}">Publication and advanced settings</a></p>

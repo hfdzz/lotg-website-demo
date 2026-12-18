@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ChangelogEntry;
 use App\Models\Edition;
 use App\Services\LotgPublicCache;
+use App\Support\AdminEditionContext;
 use App\Support\LotgLanguage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -25,6 +26,7 @@ class ChangelogAdminController extends Controller
 
         return view('admin.changelog.index', [
             'edition' => $edition,
+            'editions' => AdminEditionContext::editions($edition->category)->get(),
             'entries' => ChangelogEntry::query()
                 ->where('edition_id', $edition->id)
                 ->orderByDesc('published_at')

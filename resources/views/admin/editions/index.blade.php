@@ -23,10 +23,11 @@
     @endphp
 
     <section class="hero">
-        <p class="eyebrow">Admin</p>
+        <p class="eyebrow">{{ $category->label() }}</p>
         <h1>Manage editions</h1>
-        <p>Create, activate, and prepare editions. New editions can optionally copy laws, nodes, and Q&amp;A from an existing edition so only changed content needs follow-up edits.</p>
-        <p><a class="result-link" href="{{ route('admin.home') }}">Back to admin</a></p>
+        <p>{{ $activeEdition ? 'Active public edition · '.$activeEdition->name : 'No active public edition' }}</p>
+        <p>Use <strong>Set as active</strong> on a published edition to make it the public default for {{ $category->label() }}.</p>
+        <p><a class="result-link" href="{{ route('admin.home', array_filter(['category' => $category->value, 'edition' => $selectedEdition?->id])) }}">Back to {{ $category->label() }} admin</a></p>
     </section>
 
     @if (session('status'))
@@ -154,7 +155,7 @@
                                 </div>
                             </details>
                         @endif
-                        @if (! $edition->is_active)
+                        @if (! $edition->is_active && $edition->status === 'published')
                             <form action="{{ route('admin.editions.activate', $edition) }}" method="post" class="inline-form">
                                 @csrf
                                 <button type="submit">Set as active</button>
@@ -176,24 +177,17 @@
         </div>
     </details>
 
-    <details class="card collapse-card">
+    <details class="card collapse-card" @if ($editions->isEmpty() || old('name') !== null) open @endif>
         <summary class="collapse-summary">
             <h2>Create edition</h2>
         </summary>
         <div class="collapse-body">
             <form action="{{ route('admin.editions.store') }}" method="post" class="stack-form">
                 @csrf
+                <input type="hidden" name="category" value="{{ $category->value }}">
                 <label>
                     <div class="law-meta">Name</div>
                     <input type="text" name="name" value="{{ old('name') }}" data-edition-name-input>
-                </label>
-                <label>
-                    <div class="law-meta">Category</div>
-                    <select name="category">
-                        @foreach (\App\Support\LotgCategory::cases() as $category)
-                            <option value="{{ $category->value }}" @selected(old('category', $selectedEdition?->category->value ?? 'football') === $category->value)>{{ $category->label() }}</option>
-                        @endforeach
-                    </select>
                 </label>
                 <label>
                     <div class="law-meta">Code</div>
@@ -273,6 +267,7 @@
 
                 <form action="{{ route('admin.editions.import') }}" method="post" enctype="multipart/form-data" class="stack-form">
                     @csrf
+                    <input type="hidden" name="category" value="{{ $category->value }}">
                     <input type="hidden" name="import_mode" value="upload">
 
                     <label>
@@ -319,6 +314,7 @@
         <div class="collapse-body">
             @if ($selectedEdition)
                 <form action="{{ route('admin.editions.index') }}" method="get" class="stack-form">
+                    <input type="hidden" name="category" value="{{ $category->value }}">
                     <label>
                         <div class="law-meta">Edition</div>
                         <select name="edition" onchange="this.form.submit()">

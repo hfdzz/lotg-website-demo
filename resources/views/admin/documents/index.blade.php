@@ -3,12 +3,12 @@
 @section('title', 'Admin | Documents')
 
 @section('content')
-    <a class="back-link" href="{{ route('admin.home') }}">Back to admin home</a>
+    <a class="back-link" href="{{ route('admin.home', ['edition' => $selectedEdition->id]) }}">Back to {{ $selectedEdition->category->label() }} admin</a>
 
     @include('admin.partials.edition-switcher', ['editions' => $editions, 'selectedEdition' => $selectedEdition, 'editionSwitcherTarget' => 'documents'])
 
     <section class="hero">
-        <p class="eyebrow">Admin</p>
+        <p class="eyebrow">{{ $selectedEdition->category->label() }}</p>
         <h1>Manage documents</h1>
         <p>Single documents and small collections for {{ $selectedEdition->name }}.</p>
     </section>

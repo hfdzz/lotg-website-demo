@@ -44,7 +44,7 @@ class PublicContentCacheTest extends TestCase
         $this->assertSame($currentEdition->id, Edition::current()?->id);
 
         $this->post(route('admin.editions.force-activate', $nextEdition))
-            ->assertRedirect(route('admin.editions.index'));
+            ->assertRedirect(route('admin.editions.index', ['edition' => $nextEdition->id]));
 
         $this->assertSame($nextEdition->id, Edition::current()?->id);
     }

@@ -7,10 +7,10 @@
         $editionManagementOnly = $editionManagementOnly ?? false;
     @endphp
     <section class="hero">
-        <p class="eyebrow">Admin</p>
+        <p class="eyebrow">{{ $selectedEdition->category->label() }}</p>
         <h1>Manage laws</h1>
         <p>Edit laws in the selected edition.</p>
-        <p><a class="result-link" href="{{ route('admin.home') }}">Back to admin</a></p>
+        <p><a class="result-link" href="{{ route('admin.home', ['edition' => $selectedEdition->id]) }}">Back to {{ $selectedEdition->category->label() }} admin</a></p>
     </section>
 
     @if (session('status'))

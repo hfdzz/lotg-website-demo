@@ -8,6 +8,7 @@ use App\Models\DocumentPage;
 use App\Models\Edition;
 use App\Models\MediaAsset;
 use App\Services\LotgPublicCache;
+use App\Support\AdminEditionContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,23 +22,11 @@ class DocumentAdminController extends Controller
     ) {
     }
 
-    public function home(): View|RedirectResponse
+    public function home(Request $request): RedirectResponse
     {
         $this->authorize('viewAny', Document::class);
 
-        $activeEdition = Edition::current();
-
-        if ($activeEdition) {
-            return redirect()->route('admin.documents.index', ['edition' => $activeEdition]);
-        }
-
-        $fallbackEdition = Edition::query()->orderByDesc('year_start')->orderByDesc('year_end')->first();
-
-        if ($fallbackEdition) {
-            return redirect()->route('admin.documents.index', ['edition' => $fallbackEdition]);
-        }
-
-        return redirect()->route('admin.editions.index');
+        return AdminEditionContext::openContent($request, 'admin.documents.index');
     }
 
     public function index(Edition $edition): View
@@ -52,7 +41,7 @@ class DocumentAdminController extends Controller
                 ->orderBy('id')
                 ->get(),
             'selectedEdition' => $edition,
-            'editions' => Edition::query()->orderByDesc('year_start')->orderByDesc('year_end')->get(),
+            'editions' => AdminEditionContext::editions($edition->category)->get(),
         ]);
     }
 
@@ -123,7 +112,7 @@ class DocumentAdminController extends Controller
         return view('admin.documents.edit', [
             'document' => $document,
             'selectedEdition' => $edition,
-            'editions' => Edition::query()->orderByDesc('year_start')->orderByDesc('year_end')->get(),
+            'editions' => AdminEditionContext::editions($edition->category)->get(),
             'availableImageAssets' => $this->availableImageAssets(),
         ]);
     }

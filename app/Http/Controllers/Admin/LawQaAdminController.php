@@ -9,6 +9,7 @@ use App\Models\LawQa;
 use App\Models\LawQaOption;
 use App\Models\LawQaOptionTranslation;
 use App\Models\LawQaTranslation;
+use App\Support\AdminEditionContext;
 use App\Support\LotgLanguage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -18,23 +19,11 @@ use Illuminate\Support\Facades\Validator;
 
 class LawQaAdminController extends Controller
 {
-    public function home(): View|RedirectResponse
+    public function home(Request $request): RedirectResponse
     {
         $this->authorize('viewAny', LawQa::class);
 
-        $activeEdition = Edition::current();
-
-        if ($activeEdition) {
-            return redirect()->route('admin.qas.index', ['edition' => $activeEdition]);
-        }
-
-        $fallbackEdition = Edition::query()->orderByDesc('year_start')->orderByDesc('year_end')->first();
-
-        if ($fallbackEdition) {
-            return redirect()->route('admin.qas.index', ['edition' => $fallbackEdition]);
-        }
-
-        return redirect()->route('admin.editions.index');
+        return AdminEditionContext::openContent($request, 'admin.qas.index');
     }
 
     public function index(Edition $edition): View
@@ -49,7 +38,7 @@ class LawQaAdminController extends Controller
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->get(),
-            'editions' => Edition::query()->orderByDesc('year_start')->get(),
+            'editions' => AdminEditionContext::editions($edition->category)->get(),
             'selectedEdition' => $edition,
         ]);
     }
@@ -66,7 +55,7 @@ class LawQaAdminController extends Controller
         ]);
 
         return view('admin.qas.law', [
-            'editions' => Edition::query()->orderByDesc('year_start')->get(),
+            'editions' => AdminEditionContext::editions($edition->category)->get(),
             'selectedEdition' => $edition,
             'law' => $law,
             'qas' => $law->qas->sortBy([
@@ -86,7 +75,7 @@ class LawQaAdminController extends Controller
         $qa->load(['translations', 'options.translations']);
 
         return view('admin.qas.edit', [
-            'editions' => Edition::query()->orderByDesc('year_start')->get(),
+            'editions' => AdminEditionContext::editions($edition->category)->get(),
             'selectedEdition' => $edition,
             'law' => $law,
             'qa' => $qa,

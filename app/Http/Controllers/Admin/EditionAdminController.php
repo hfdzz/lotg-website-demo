@@ -9,6 +9,7 @@ use App\Services\EditionContentCopier;
 use App\Services\EditionReadinessChecker;
 use App\Services\LotgFeatureVisibility;
 use App\Services\LotgPublicCache;
+use App\Support\AdminEditionContext;
 use App\Support\LotgCategory;
 use App\Support\UniqueSlugSuffixer;
 use Illuminate\Contracts\View\View;
@@ -29,32 +30,30 @@ class EditionAdminController extends Controller
     ) {
     }
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $this->authorize('viewAny', Edition::class);
 
-        $selectedEdition = $request->filled('edition')
-            ? Edition::query()->find($request->integer('edition'))
-            : null;
+        $category = AdminEditionContext::category($request);
+        $selectedEdition = AdminEditionContext::requestedEdition($request, $category);
+        $category ??= $selectedEdition?->category;
 
-        $selectedEdition = $selectedEdition
-            ?? Edition::current()
-            ?? Edition::query()
-                ->orderByDesc('year_start')
-                ->orderByDesc('year_end')
-                ->first();
+        if (! $category) {
+            return redirect()->route('admin.home');
+        }
 
-        $editions = Edition::query()
+        $editions = AdminEditionContext::editions($category)
             ->with([
                 'laws.translations',
                 'laws.contentNodes.translations',
             ])
-            ->orderByDesc('is_active')
-            ->orderByDesc('year_start')
-            ->orderByDesc('year_end')
             ->get();
+        $activeEdition = Edition::current($category);
+        $selectedEdition ??= $activeEdition ?? $editions->first();
 
         return view('admin.editions.index', [
+            'category' => $category,
+            'activeEdition' => $activeEdition,
             'editions' => $editions,
             'selectedEdition' => $selectedEdition,
             'editionFeatureRows' => $selectedEdition ? $this->featureVisibility->adminRows($selectedEdition) : [],
@@ -66,17 +65,20 @@ class EditionAdminController extends Controller
 
     public function go(Request $request): RedirectResponse
     {
-        $this->authorize('viewAny', Edition::class);
-
-        $edition = Edition::query()->findOrFail((int) $request->query('edition'));
+        $edition = AdminEditionContext::requestedEdition($request, AdminEditionContext::category($request));
+        abort_unless($edition, 404);
         $target = (string) $request->query('target', 'laws');
 
-        return match ($target) {
-            'documents' => redirect()->route('admin.documents.index', ['edition' => $edition]),
-            'editions' => redirect()->route('admin.editions.index', ['edition' => $edition->id]),
-            'qas' => redirect()->route('admin.qas.index', ['edition' => $edition]),
-            default => redirect()->route('admin.laws.index', ['edition' => $edition]),
+        $route = match ($target) {
+            'dashboard' => 'admin.home',
+            'documents' => 'admin.documents.index',
+            'editions' => 'admin.editions.index',
+            'qas' => 'admin.qas.index',
+            'changelog' => 'admin.changelog.index',
+            default => 'admin.laws.index',
         };
+
+        return redirect()->route($route, ['edition' => $edition]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -187,7 +189,7 @@ class EditionAdminController extends Controller
         $this->publicCache->touchEdition($edition->id);
 
         return redirect()
-            ->route('admin.editions.index')
+            ->route('admin.editions.index', ['edition' => $edition->id])
             ->with('status', 'Edition updated.');
     }
 
@@ -233,7 +235,7 @@ class EditionAdminController extends Controller
         $this->setActive($edition);
 
         return redirect()
-            ->route('admin.editions.index')
+            ->route('admin.editions.index', ['edition' => $edition->id])
             ->with('status', 'Edition activated.');
     }
 
@@ -248,7 +250,7 @@ class EditionAdminController extends Controller
         $this->setActive($edition);
 
         return redirect()
-            ->route('admin.editions.index')
+            ->route('admin.editions.index', ['edition' => $edition->id])
             ->with('status', 'Edition force-activated. Blocking completeness checks were bypassed.');
     }
 
@@ -291,7 +293,7 @@ class EditionAdminController extends Controller
         $edition->delete();
 
         return redirect()
-            ->route('admin.editions.index')
+            ->route('admin.editions.index', ['category' => $edition->category->value])
             ->with('status', 'Edition deleted.');
     }
 

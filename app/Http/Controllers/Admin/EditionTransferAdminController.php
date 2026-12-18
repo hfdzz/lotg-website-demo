@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Edition;
 use App\Services\EditionJsonExporter;
 use App\Services\EditionJsonImporter;
+use App\Support\LotgCategory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -82,10 +83,19 @@ class EditionTransferAdminController extends Controller
     {
         $this->authorize('create', Edition::class);
 
+        $categoryInput = $request->validate([
+            'category' => ['nullable', Rule::enum(LotgCategory::class)],
+        ])['category'] ?? null;
+        $category = $categoryInput ? LotgCategory::from($categoryInput) : null;
+        $targetRule = Rule::exists('editions', 'id');
+        if ($category) {
+            $targetRule->where('category', $category->value);
+        }
+
         $validated = $request->validate([
             'import_mode' => ['nullable', 'string'],
             'import_file' => ['required', 'file'],
-            'target_edition_id' => ['nullable', 'integer', 'exists:editions,id'],
+            'target_edition_id' => ['nullable', 'integer', $targetRule],
             'replace' => ['nullable', 'boolean'],
             'dry_run' => ['nullable', 'boolean'],
         ]);
@@ -102,6 +112,13 @@ class EditionTransferAdminController extends Controller
 
         try {
             $payload = $this->decodeUploadedJson($request->file('import_file'));
+            if ($category && is_array($payload['edition'] ?? null)) {
+                $payload['edition'] += ['category' => $category->value];
+                if ($payload['edition']['category'] !== $category->value) {
+                    throw new \InvalidArgumentException('The JSON edition category must match the selected workspace.');
+                }
+            }
+
             $replace = $request->boolean('replace');
             $isDryRun = $request->boolean('dry_run');
 
@@ -114,9 +131,9 @@ class EditionTransferAdminController extends Controller
                 : ($targetEdition?->id);
 
             $redirect = redirect()
-                ->route('admin.editions.index', array_filter([
-                    'edition' => $selectedEditionId,
-                ]))
+                ->route('admin.editions.index', $selectedEditionId
+                    ? ['edition' => $selectedEditionId]
+                    : ['category' => $result['edition']->category->value])
                 ->with('edition_transfer_report', [
                     'title' => $isDryRun ? 'Import dry run summary' : 'Import summary',
                     'mode' => $isDryRun ? 'dry-run' : 'import',
@@ -135,9 +152,9 @@ class EditionTransferAdminController extends Controller
             return $redirect;
         } catch (\Throwable $exception) {
             return redirect()
-                ->route('admin.editions.index', array_filter([
-                    'edition' => $targetEdition?->id,
-                ]))
+                ->route('admin.editions.index', $targetEdition
+                    ? ['edition' => $targetEdition->id]
+                    : ['category' => ($category ?? LotgCategory::Football)->value])
                 ->withErrors(['edition_import' => $exception->getMessage()])
                 ->withInput();
         }
