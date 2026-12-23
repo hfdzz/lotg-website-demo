@@ -35,6 +35,7 @@
             'query-input' => 'required name=search_term_string',
         ],
     ];
+    $isFutsal = $lotgCategory === \App\Support\LotgCategory::Futsal
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -73,7 +74,7 @@
         <a class="skip-link" href="#main-content">{{ __('site.nav.skip_to_content') }}</a>
         <div class="mobile-header" aria-hidden="false">
             <div class="mobile-header-shell" data-mobile-header>
-                <div class="mobile-header-bar">
+                <div class="mobile-header-bar {{$isFutsal ? 'on-futsal' : ''}}">
                     <a href="{{ route('laws.index', ['lang' => $currentLanguage]) }}" class="mobile-logo-link" aria-label="{{ __('site.nav.go_home') }}">
                         <img class="mobile-logo" src="{{ asset('statics/logo_pssi_tulisan.png') }}" alt="PSSI">
                     </a>
@@ -93,7 +94,7 @@
 
                         <div class="mobile-nav-links">
                             <a class="mobile-nav-link" href="{{ route('laws.index', ['lang' => $currentLanguage]) }}" @if (request()->routeIs('laws.index')) aria-current="page" @endif>{{ __('site.nav.laws') }}</a>
-                            <a class="mobile-nav-link" href="{{ route('futsal.laws.index', ['lang' => $currentLanguage]) }}" @if (request()->routeIs('futsal.laws.index')) aria-current="page" @endif>{{ __('site.futsal.nav') }}</a>
+                            <a class="mobile-nav-link" href="{{ route('futsal.laws.index', ['lang' => $currentLanguage]) }}" @if (request()->routeIs('futsal.laws.index')) aria-current="page" @endif>{{ __('site.futsal.nav') }}<span class="new-badge">{{__('site.nav.new_badge')}}</span></a>
                             @if ($showUpdatesNav)
                                 <a class="mobile-nav-link" href="{{ $lotgCategory->route('updates.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.updates') }}</a>
                             @endif
@@ -153,7 +154,7 @@
         @endif
 
         <nav class="nav">
-            <div class="nav-panel">
+            <div class="nav-panel {{$isFutsal ? 'on-futsal' : ''}}">
                 <div class="nav-row">
                     <div class="nav-brand-area">
                         <a href="{{ route('laws.index', ['lang' => $currentLanguage]) }}" class="nav-brand" aria-label="{{ __('site.nav.go_home') }}">
@@ -161,17 +162,21 @@
                         </a>
                     </div>
 
-                    <div class="nav-main-wrapper">
-                        <div class="nav-main">
-                            <a class="nav-link" href="{{ route('laws.index', ['lang' => $currentLanguage]) }}" @if (request()->routeIs('laws.index')) aria-current="page" @endif>{{ __('site.nav.laws') }}</a>
-                            <a class="nav-link" href="{{ route('futsal.laws.index', ['lang' => $currentLanguage]) }}" @if (request()->routeIs('futsal.laws.index')) aria-current="page" @endif>{{ __('site.futsal.nav') }}</a>
-                            @if ($showUpdatesNav)
-                                <a class="nav-link" href="{{ $lotgCategory->route('updates.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.updates') }}</a>
-                            @endif
-                            @if ($showQasNav)
-                                <a class="nav-link" href="{{ $lotgCategory->route('qas.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.qas') }}</a>
-                            @endif
-                        </div>
+                    <div class="nav-main left">
+                        @if (!$isFutsal)
+                        <a class="nav-link futsal" href="{{ route('futsal.laws.index', ['lang' => $currentLanguage]) }}" @if (request()->routeIs('futsal.laws.index')) aria-current="page" @endif>{{ __('site.futsal.nav') }}<span class="new-badge">{{__('site.nav.new_badge')}}</span></a>
+                        @else
+                        <a class="nav-link" href="{{ route('laws.index', ['lang' => $currentLanguage]) }}" @if (request()->routeIs('laws.index')) aria-current="page" @endif>{{ __('site.nav.laws') }}</a>
+                        @endif
+                    </div>
+
+                    <div class="nav-main">
+                        @if ($showUpdatesNav)
+                            <a class="nav-link" href="{{ $lotgCategory->route('updates.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.updates') }}</a>
+                        @endif
+                        @if ($showQasNav)
+                            <a class="nav-link" href="{{ $lotgCategory->route('qas.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.qas') }}</a>
+                        @endif
                     </div>
 
                     <div class="nav-utility">
@@ -187,13 +192,17 @@
                             </select>
                         </form>
                         @auth
-                            @can('access-admin')
-                                <a class="nav-link" href="{{ route('admin.home') }}">{{ __('site.nav.admin') }}</a>
-                            @endcan
-                            <form action="{{ route('logout') }}" method="post" class="inline-form">
-                                @csrf
-                                <button type="submit">{{ __('site.nav.logout') }}</button>
-                            </form>
+                            <div class="nav-auth-items">
+                                @can('access-admin')
+                                    <a class="nav-link" href="{{ route('admin.home') }}">{{ __('site.nav.admin') }}</a>
+                                @endcan
+                                <div class="dropdown">
+                                    <form action="{{ route('logout') }}" method="post" class="inline-form">
+                                        @csrf
+                                        <button class="btn-logout" type="submit">{{ __('site.nav.logout') }}</button>
+                                    </form>
+                                </div>
+                            </div>
                         @endauth
                         <details class="search-popover">
                             <summary class="nav-icon-button search-popover-toggle" aria-label="{{ __('site.nav.search') }}">

@@ -24,7 +24,7 @@ return [
         'search_description' => 'Cari nomor aturan, judul bagian, istilah, dan isi LotG untuk menemukan rujukan yang dibutuhkan dalam konteks sepak bola Indonesia.',
     ],
     'nav' => [
-        'laws' => 'Aturan Permainan',
+        'laws' => 'Aturan Speak Bola',
         'updates' => 'Perubahan Aturan',
         'qas' => 'Tanya Jawab',
         'search' => 'Pencarian',
@@ -36,6 +36,7 @@ return [
         'go_home' => 'Kembali ke halaman utama',
         'open_menu' => 'Buka menu',
         'skip_to_content' => 'Lewati ke konten utama',
+        'new_badge' => 'Baru'
     ],
     'footer' => [
         'description' => 'Membantu ekosistem sepak bola Indonesia membaca, menelusuri, dan menerapkan LotG dengan pemahaman yang lebih konsisten.',

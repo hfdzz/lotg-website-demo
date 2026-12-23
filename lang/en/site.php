@@ -24,7 +24,7 @@ return [
         'search_description' => 'Search law numbers, section titles, terms, and LotG text to find the needed reference for Indonesian football contexts.',
     ],
     'nav' => [
-        'laws' => 'Laws',
+        'laws' => 'The Laws',
         'updates' => 'Law Changes',
         'qas' => 'Q&A',
         'search' => 'Search',
@@ -36,6 +36,7 @@ return [
         'go_home' => 'Go to Laws home',
         'open_menu' => 'Open menu',
         'skip_to_content' => 'Skip to main content',
+        'new_badge' => 'New'
     ],
     'footer' => [
         'description' => 'Helping Indonesia’s football ecosystem read, navigate, and apply LotG with more consistent understanding.',
