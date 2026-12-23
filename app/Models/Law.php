@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Vite;
 
 class Law extends Model
 {
@@ -149,14 +150,8 @@ class Law extends Model
 
     public function cardBackgroundImageUrl(): string
     {
-        foreach (['avif', 'webp', 'jpg'] as $extension) {
-            $relativePath = 'statics/law-images/law'.$this->law_number.'.'.$extension;
-
-            if (file_exists(public_path($relativePath))) {
-                return asset($relativePath);
-            }
-        }
-
-        return asset('statics/law-images/law'.$this->law_number.'.avif');
+        return Vite::asset(
+            "resources/images/laws/law{$this->law_number}.avif"
+        );
     }
 }

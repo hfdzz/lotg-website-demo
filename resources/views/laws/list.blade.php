@@ -19,7 +19,7 @@
         <div class="lotg-hub-main">
             @unless($isFutsal)
                 <a class="futsal-promo" href="{{ route('futsal.laws.index', ['lang' => $language]) }}">
-                    <img class="futsal-promo-image" src="{{ asset('statics/futsal-court-banner.webp') }}" alt="" width="1536" height="1024">
+                    <img class="futsal-promo-image" src="{{ Vite::asset('resources/images/futsal-court-banner.webp') }}" alt="" width="1536" height="1024">
                     <span class="futsal-promo-copy">
                         <span class="futsal-promo-label">{{ __('site.futsal.promo_label') }}</span>
                         <strong class="futsal-promo-title">{{ __('site.futsal.title') }}</strong>

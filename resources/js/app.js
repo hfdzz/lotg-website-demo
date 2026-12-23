@@ -1,5 +1,6 @@
 import './bootstrap';
 import { setupWholeLawEditor } from './law-editor';
+import './assets';
 
 document.addEventListener('DOMContentLoaded', () => {
     setupWholeLawEditor();

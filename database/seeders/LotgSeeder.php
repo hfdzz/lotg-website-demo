@@ -590,7 +590,7 @@ class LotgSeeder extends Seeder
                 'caption' => 'Linked training clip',
             ]),
             MediaAsset::updateOrCreate(
-                ['file_path' => 'demo/logo_pssi_tulisan.png'],
+                ['file_path' => 'demo/PSSI_TEXT_WHITE.png'],
                 [
                     'asset_type' => 'file',
                     'storage_type' => 'upload',

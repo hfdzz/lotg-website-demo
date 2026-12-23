@@ -21,7 +21,7 @@
     $shouldTrackWithUmami = $umamiScriptUrl !== ''
         && $umamiWebsiteId !== ''
         && ! request()->routeIs('admin.*', 'login');
-    $ogImageUrl = trim($__env->yieldContent('og_image', asset('statics/logo_pssi_tulisan.png')));
+    $ogImageUrl = trim($__env->yieldContent('og_image', Vite::asset('resources/images/branding/PSSI_TEXT_BLUE.png')));
     $layoutActiveEdition = request()->routeIs('admin.*') ? null : \App\Models\Edition::current();
     $structuredData = [
         '@context' => 'https://schema.org',
@@ -76,7 +76,7 @@
             <div class="mobile-header-shell" data-mobile-header>
                 <div class="mobile-header-bar {{$isFutsal ? 'on-futsal' : ''}}">
                     <a href="{{ route('laws.index', ['lang' => $currentLanguage]) }}" class="mobile-logo-link" aria-label="{{ __('site.nav.go_home') }}">
-                        <img class="mobile-logo" src="{{ asset('statics/logo_pssi_tulisan.png') }}" alt="PSSI">
+                        <img class="mobile-logo" src="{{ Vite::asset('resources/images/branding/PSSI_TEXT_WHITE.png') }}" alt="PSSI">
                     </a>
                     <p type="button" class="mobile-header-title" data-scroll-top>@yield('mobile_header_title', __('site.brand'))</p>
                     <button type="button" class="mobile-header-action" data-mobile-menu-toggle aria-expanded="false" aria-label="{{ __('site.nav.open_menu') }}">&#9776;</button>
@@ -158,7 +158,7 @@
                 <div class="nav-row">
                     <div class="nav-brand-area">
                         <a href="{{ route('laws.index', ['lang' => $currentLanguage]) }}" class="nav-brand" aria-label="{{ __('site.nav.go_home') }}">
-                            <img class="nav-brand-mark" src="{{ asset('statics/logo_pssi_tulisan.png') }}" alt="PSSI">
+                            <img class="nav-brand-mark" src="{{ Vite::asset('resources/images/branding/PSSI_TEXT_WHITE.png') }}" alt="PSSI">
                         </a>
                     </div>
 
@@ -235,7 +235,7 @@
             <div class="site-footer-row site-footer-row-primary">
                 <div class="site-footer-primary">
                     <a href="{{ route('laws.index', ['lang' => $currentLanguage]) }}" class="site-footer-brand" aria-label="{{ __('site.nav.go_home') }}">
-                        <img src="{{ asset('statics/logo_pssi_tulisan.png') }}" alt="PSSI">
+                        <img src="{{ Vite::asset('resources/images/branding/PSSI_TEXT_BLUE.png') }}" alt="PSSI">
                         <!-- <span>{{ __('site.brand') }}</span> -->
                     </a>
                     <p>{{ __('site.footer.description') }}</p>
@@ -246,7 +246,8 @@
                     @endunless
                 </div>
                 <nav class="site-footer-nav" aria-label="{{ __('site.footer.browse') }}">
-                    <a href="{{ $lotgCategory->route('laws.index', ['lang' => $currentLanguage]) }}">{{ $lotgCategory === \App\Support\LotgCategory::Futsal ? __('site.futsal.nav') : __('site.nav.laws') }}</a>
+                    <a href="{{ route('laws.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.laws') }}</a>
+                    <a href="{{ route('futsal.laws.index', ['lang' => $currentLanguage]) }}">{{ __('site.futsal.nav') }}</a>
                     <a href="{{ $lotgCategory->route('editions.index', ['lang' => $currentLanguage]) }}">{{ __('site.editions.title') }}</a>
                     @if ($showUpdatesNav)
                         <a href="{{ $lotgCategory->route('updates.index', ['lang' => $currentLanguage]) }}">{{ __('site.nav.updates') }}</a>
