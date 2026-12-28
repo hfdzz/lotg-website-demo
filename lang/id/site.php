@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'not_found' => [
+        'title' => 'Halaman tidak ditemukan',
+        'home' => 'Kembali ke beranda',
+    ],
     'futsal' => [
         'nav' => 'Aturan Futsal',
         'title' => 'Aturan Permainan Futsal',

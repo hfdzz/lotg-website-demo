@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'not_found' => [
+        'title' => 'Page not found',
+        'home' => 'Back to home',
+    ],
     'futsal' => [
         'nav' => 'Futsal Laws',
         'title' => 'Futsal Laws of the Game',
